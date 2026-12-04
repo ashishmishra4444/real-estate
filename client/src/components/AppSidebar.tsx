@@ -63,13 +63,13 @@ const AppSidebar = ({ userType }: AppSidebarProps) => {
                     <SidebarMenuItem>
                         <div
                             className={cn(
-                                "flex min-h-14 w-full items-center pt-3 mb-3",
+                                "flex min-h-14 w-full items-center pt-3 mb-3 overflow-hidden",
                                 isSidebarOpen ? "justify-between px-6" : "justify-center"
                             )}
                         >
                             {isSidebarOpen ? (
                                 <>
-                                    <h1 className="text-xl font-bold text-gray-800">
+                                    <h1 className="text-xl font-bold text-gray-800 whitespace-nowrap">
                                         {userType === "manager" ? "Manager View" : "Renter View"}
                                     </h1>
                                     <button
