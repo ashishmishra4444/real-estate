@@ -50,9 +50,9 @@ export const withToast = async <T>(
     const result = await mutationFn;
     if (success) toast.success(success);
     return result;
-  } catch (err) {
+  } catch {
     if (error) toast.error(error);
-    throw err;
+    return undefined;
   }
 };
 
