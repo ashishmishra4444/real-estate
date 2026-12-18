@@ -1,9 +1,9 @@
 import { FiltersState, setFilters, setViewMode, toggleFiltersFullOpen } from "@/state";
 import { useAppDispatch, useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { cleanParams, cn, formatPriceValue } from "@/lib/utils";
+import { cleanParams, cn, formatPriceValue, geocodeLocation } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Filter, Grid, List, Search } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,6 +23,10 @@ const FiltersBar = () => {
   const viewMode = useAppSelector((state) => state.global.viewMode);
 
   const [searchInput, setSearchInput] = useState(filters.location);
+
+  useEffect(() => {
+    setSearchInput(filters.location);
+  }, [filters.location]);
 
 
   const updateURL = useMemo(
@@ -70,21 +74,15 @@ const FiltersBar = () => {
 
   const handleLocationSearch = async () => {
     try {
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-          searchInput
-        )}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
-        }&fuzzyMatch=true`
-      );
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
-        dispatch(
-          setFilters({
-            location: searchInput,
-            coordinates: [lng, lat],
-          })
-        );
+      const coords = await geocodeLocation(searchInput);
+      if (coords) {
+        const newFilters: FiltersState = {
+          ...filters,
+          location: searchInput,
+          coordinates: coords,
+        };
+        dispatch(setFilters(newFilters));
+        updateURL(newFilters);
       }
     } catch (err) {
       console.error("Error search location: ", err);
@@ -114,10 +112,18 @@ const FiltersBar = () => {
             placeholder="Search location"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                void handleLocationSearch();
+              }
+            }}
             className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
           />
           <Button
-            onClick={handleLocationSearch}
+            type="button"
+            onClick={() => {
+              void handleLocationSearch();
+            }}
             className={`rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none 
               border hover:bg-primary-700 hover:text-primary-50 cursor-pointer`}
           >

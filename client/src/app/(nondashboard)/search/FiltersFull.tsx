@@ -4,24 +4,30 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { AmenityIcons, PropertyTypeIcons } from '@/lib/constants';
-import { cleanParams, cn, formatEnumString } from '@/lib/utils';
+import { cleanParams, cn, formatEnumString, geocodeLocation } from '@/lib/utils';
 import { FiltersState, initialState, setFilters } from '@/state';
 import { useAppDispatch, useAppSelector } from '@/state/redux';
 import { debounce } from 'lodash';
 import { Search } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 const FiltersFull = () => {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
 
-  const [localFilters, setLocalFilters] = useState(initialState.filters);
+  const filters = useAppSelector((state) => state.global.filters);
+  const [localFilters, setLocalFilters] = useState<FiltersState>(filters);
+  const [geocodedLocation, setGeocodedLocation] = useState(filters.location);
   const isFiltersFullOpen = useAppSelector(
     (state) => state.global.isFiltersFullOpen
   );
 
+  useEffect(() => {
+    setLocalFilters(filters);
+    setGeocodedLocation(filters.location);
+  }, [filters]);
 
   const updateURL = useMemo(
     () =>
@@ -41,13 +47,33 @@ const FiltersFull = () => {
     [pathname, router]
   )
 
-  const handleSubmit = () => {
-    dispatch(setFilters(localFilters));
-    updateURL(localFilters);
+  const handleSubmit = async () => {
+    try {
+      let filtersToApply = localFilters;
+
+      if (
+        localFilters.location.trim() &&
+        localFilters.location.trim().toLowerCase() !==
+          geocodedLocation.trim().toLowerCase()
+      ) {
+        const coords = await geocodeLocation(localFilters.location);
+        if (coords) {
+          filtersToApply = { ...localFilters, coordinates: coords };
+          setLocalFilters(filtersToApply);
+          setGeocodedLocation(localFilters.location);
+        }
+      }
+
+      dispatch(setFilters(filtersToApply));
+      updateURL(filtersToApply);
+    } catch (err) {
+      console.error("Error applying filters: ", err);
+    }
   };
 
   const handleReset = () => {
     setLocalFilters(initialState.filters);
+    setGeocodedLocation(initialState.filters.location);
     dispatch(setFilters(initialState.filters));
     updateURL(initialState.filters);
   };
@@ -63,19 +89,13 @@ const FiltersFull = () => {
 
   const handleLocationSearch = async () => {
     try {
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-          localFilters.location
-        )}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
-        }&fuzzyMatch=true`
-      );
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
+      const coords = await geocodeLocation(localFilters.location);
+      if (coords) {
         setLocalFilters((prev) => ({
           ...prev,
-          coordinates: [lng, lat],
+          coordinates: coords,
         }));
+        setGeocodedLocation(localFilters.location);
       }
     } catch (err) {
       console.error("Error search location: ", err);
@@ -100,10 +120,18 @@ const FiltersFull = () => {
                   location: e.target.value,
                 }))
               }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  void handleLocationSearch();
+                }
+              }}
               className="rounded-l-xl rounded-r-none border-r-0"
             />
             <Button
-              onClick={handleLocationSearch}
+              type="button"
+              onClick={() => {
+                void handleLocationSearch();
+              }}
               className="rounded-r-xl rounded-l-none border-l-0 border-black shadow-none border hover:bg-primary-700 hover:text-primary-50 cursor-pointer"
             >
               <Search className="w-4 h-4" />
@@ -279,7 +307,10 @@ const FiltersFull = () => {
         {/* Apply and Reset buttons */}
         <div className="flex gap-4 mt-6">
           <Button
-            onClick={handleSubmit}
+            type="button"
+            onClick={() => {
+              void handleSubmit();
+            }}
             className="flex-1 bg-primary-700 text-white rounded-xl cursor-pointer"
           >
             APPLY

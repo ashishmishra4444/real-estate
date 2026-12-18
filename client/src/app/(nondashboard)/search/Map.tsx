@@ -51,12 +51,14 @@ const Map = () => {
       if (path) path.setAttribute("fill", "#000000");
     });
 
-    const resizeMap = () => {
-      if (map) setTimeout(() => map.resize(), 700);
-    };
-    resizeMap();
+    const resizeTimeout = setTimeout(() => {
+      map.resize();
+    }, 700);
 
-    return () => map.remove();
+    return () => {
+      clearTimeout(resizeTimeout);
+      map.remove();
+    };
   }, [isLoading, isError, properties, filters.coordinates]);
 
   if (isLoading) return <>Loading...</>;

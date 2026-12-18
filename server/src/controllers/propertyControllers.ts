@@ -81,8 +81,16 @@ export const getProperties = async (
     }
 
     if (amenities && amenities !== "any") {
-      const amenitiesArray = (amenities as string).split(",");
-      whereConditions.push(Prisma.sql`p.amenities @> ${amenitiesArray}`);
+      const amenitiesArray = (amenities as string)
+        .split(",")
+        .map((a) => a.trim())
+        .filter(Boolean);
+
+      if (amenitiesArray.length > 0) {
+        whereConditions.push(
+          Prisma.sql`p.amenities @> ${amenitiesArray}::"Amenity"[]`,
+        );
+      }
     }
 
     if (availableFrom && availableFrom !== "any") {

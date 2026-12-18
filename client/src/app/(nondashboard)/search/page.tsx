@@ -31,6 +31,8 @@ const SearchPage = () => {
           acc[key] = value.split(",").map((v) => (v === "" ? null : Number(v)));
         } else if (key === "coordinates") {
           acc[key] = value.split(",").map(Number);
+        } else if (key === "amenities") {
+          acc[key] = value ? value.split(",") : [];
         } else {
           acc[key] = value === "any" ? null : value;
         }

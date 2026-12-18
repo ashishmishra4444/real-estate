@@ -56,6 +56,29 @@ export const withToast = async <T>(
   }
 };
 
+export async function geocodeLocation(
+  query: string
+): Promise<[number, number] | null> {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  const response = await fetch(
+    `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+      trimmed
+    )}.json?access_token=${
+      process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+    }&fuzzyMatch=true&limit=1`
+  );
+  if (!response.ok) return null;
+
+  const data = await response.json();
+  if (data.features && data.features.length > 0) {
+    const [lng, lat] = data.features[0].center;
+    return [lng, lat];
+  }
+  return null;
+}
+
 export const createNewUserInDatabase = async (
   user: any,
   idToken: any,
