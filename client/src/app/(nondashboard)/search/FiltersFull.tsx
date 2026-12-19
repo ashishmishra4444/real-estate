@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { AmenityIcons, PropertyTypeIcons } from '@/lib/constants';
 import { cleanParams, cn, formatEnumString, geocodeLocation } from '@/lib/utils';
-import { FiltersState, initialState, setFilters } from '@/state';
+import { FiltersState, initialState, setFilters, setFiltersFullOpen } from '@/state';
 import { useAppDispatch, useAppSelector } from '@/state/redux';
 import { debounce } from 'lodash';
 import { Search } from 'lucide-react';
@@ -20,9 +20,6 @@ const FiltersFull = () => {
   const filters = useAppSelector((state) => state.global.filters);
   const [localFilters, setLocalFilters] = useState<FiltersState>(filters);
   const [geocodedLocation, setGeocodedLocation] = useState(filters.location);
-  const isFiltersFullOpen = useAppSelector(
-    (state) => state.global.isFiltersFullOpen
-  );
 
   useEffect(() => {
     setLocalFilters(filters);
@@ -66,6 +63,7 @@ const FiltersFull = () => {
 
       dispatch(setFilters(filtersToApply));
       updateURL(filtersToApply);
+      dispatch(setFiltersFullOpen(false));
     } catch (err) {
       console.error("Error applying filters: ", err);
     }
@@ -102,10 +100,8 @@ const FiltersFull = () => {
     }
   };
 
-  if (!isFiltersFullOpen) return null;
-
   return (
-    <div className="bg-white rounded-lg px-4 h-full overflow-auto pb-10">
+    <div className="bg-white px-4 pt-4 h-full overflow-auto pb-8">
       <div className="flex flex-col space-y-6">
         {/* Location */}
         <div>

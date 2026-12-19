@@ -15,8 +15,8 @@ const CardCompact = ({
   );
 
   return (
-    <div className="bg-white rounded-xl overflow-hidden shadow-lg w-full flex h-40 mb-5">
-      <div className="relative w-1/3">
+    <div className="bg-white rounded-xl overflow-hidden shadow-lg w-full flex min-h-40 mb-5">
+      <div className="relative w-1/3 shrink-0 min-h-40">
         <Image
           src={imgSrc}
           alt={property.name}
@@ -32,16 +32,16 @@ const CardCompact = ({
             </span>
           )}
           {property.isParkingIncluded && (
-            <span className="bg-white/80 text-black text-xs font-semibold px-2 py-1 rounded-full">
+            <span className="bg-white/80 text-black text-xs font-semibold px-2 py-1 rounded-full w-fit">
               Parking
             </span>
           )}
         </div>
       </div>
-      <div className="w-2/3 p-4 flex flex-col justify-between">
-        <div>
-          <div className="flex justify-between items-start">
-            <h2 className="text-xl font-bold mb-1">
+      <div className="w-2/3 min-w-0 p-3 xl:p-4 flex flex-col justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex justify-between items-start gap-2">
+            <h2 className="text-base xl:text-lg font-bold leading-snug mb-1 line-clamp-2 min-w-0">
               {propertyLink ? (
                 <Link
                   href={propertyLink}
@@ -56,7 +56,7 @@ const CardCompact = ({
             </h2>
             {showFavoriteButton && (
               <button
-                className="bg-white rounded-full p-1 cursor-pointer"
+                className="bg-white rounded-full p-1 cursor-pointer shrink-0"
                 onClick={onFavoriteToggle}
               >
                 <Heart
@@ -66,11 +66,11 @@ const CardCompact = ({
               </button>
             )}
           </div>
-          <p className="text-gray-600 mb-1 text-sm">
+          <p className="text-gray-600 mb-1 text-xs xl:text-sm truncate">
             {property?.location?.address}, {property?.location?.city}
           </p>
-          <div className="flex text-sm items-center">
-            <Star className="w-3 h-3 text-yellow-400 mr-1" />
+          <div className="flex text-xs xl:text-sm items-center">
+            <Star className="w-3.5 h-3.5 text-yellow-400 mr-1 shrink-0" />
             <span className="font-semibold">
               {property.averageRating.toFixed(1)}
             </span>
@@ -79,23 +79,23 @@ const CardCompact = ({
             </span>
           </div>
         </div>
-        <div className="flex justify-between items-center text-sm">
-          <div className="flex gap-2 text-gray-600">
-            <span className="flex items-center">
-              <Bed className="w-4 h-4 mr-1" />
+        <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 text-xs xl:text-sm">
+          <div className="flex items-center gap-2 text-gray-600">
+            <span className="flex items-center whitespace-nowrap">
+              <Bed className="w-3.5 h-3.5 xl:w-4 xl:h-4 mr-1 shrink-0" />
               {property.beds}
             </span>
-            <span className="flex items-center">
-              <Bath className="w-4 h-4 mr-1" />
+            <span className="flex items-center whitespace-nowrap">
+              <Bath className="w-3.5 h-3.5 xl:w-4 xl:h-4 mr-1 shrink-0" />
               {property.baths}
             </span>
-            <span className="flex items-center">
-              <House className="w-4 h-4 mr-1" />
+            <span className="flex items-center whitespace-nowrap">
+              <House className="w-3.5 h-3.5 xl:w-4 xl:h-4 mr-1 shrink-0" />
               {property.squareFeet}
             </span>
           </div>
 
-          <p className="text-base font-bold">
+          <p className="text-sm xl:text-base font-bold whitespace-nowrap">
             ${property.pricePerMonth.toFixed(0)}
             <span className="text-gray-600 text-xs font-normal"> /mo</span>
           </p>

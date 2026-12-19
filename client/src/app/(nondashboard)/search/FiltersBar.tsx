@@ -90,9 +90,9 @@ const FiltersBar = () => {
   };
 
   return (
-    <div className="flex justify-between items-center w-full py-5">
+    <div className="flex justify-between items-start w-full py-4 gap-3 shrink-0 min-w-0">
       {/* Filters */}
-      <div className="flex justify-between items-center gap-4 p-2">
+      <div className="flex flex-1 flex-wrap items-center gap-2 xl:gap-4 p-1 min-w-0">
         {/* All Filters */}
         <Button
           variant="outline"
@@ -239,7 +239,7 @@ const FiltersBar = () => {
       </div>
 
       {/* View Mode */}
-      <div className="flex justify-between items-center gap-4 p-2">
+      <div className="flex items-center gap-2 p-1 shrink-0">
         <div className="flex border rounded-xl">
           <Button
             variant="ghost"
