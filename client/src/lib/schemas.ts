@@ -25,6 +25,7 @@ export const propertySchema = z.object({
   postalCode: z.string().min(1, "Postal code is required"),
 });
 
+export type PropertyFormInput = z.input<typeof propertySchema>;
 export type PropertyFormData = z.infer<typeof propertySchema>;
 
 export const applicationSchema = z.object({
