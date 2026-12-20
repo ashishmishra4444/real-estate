@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Edit, X, Plus } from "lucide-react";
+import { Edit, X, Plus, Check } from "lucide-react";
 import { registerPlugin } from "filepond";
 import { FilePond } from "react-filepond";
 import "filepond/dist/filepond.min.css";
@@ -42,6 +42,7 @@ interface FormFieldProps {
   | "textarea"
   | "number"
   | "select"
+  | "multi-select"
   | "switch"
   | "password"
   | "file"
@@ -57,6 +58,9 @@ interface FormFieldProps {
   multiple?: boolean;
   isIcon?: boolean;
   initialValue?: string | number | boolean | string[];
+  min?: number;
+  max?: number;
+  step?: number | string;
 }
 
 export const CustomFormField: React.FC<FormFieldProps> = ({
@@ -73,6 +77,9 @@ export const CustomFormField: React.FC<FormFieldProps> = ({
   multiple = false,
   isIcon = false,
   initialValue,
+  min,
+  max,
+  step,
 }) => {
   const { control } = useFormContext();
 
@@ -117,6 +124,43 @@ export const CustomFormField: React.FC<FormFieldProps> = ({
             </SelectContent>
           </Select>
         );
+      case "multi-select": {
+        const selectedValues: string[] = Array.isArray(field.value)
+          ? field.value
+          : [];
+
+        const toggleValue = (val: string) => {
+          if (selectedValues.includes(val)) {
+            field.onChange(selectedValues.filter((item) => item !== val));
+          } else {
+            field.onChange([...selectedValues, val]);
+          }
+        };
+
+        return (
+          <div className="flex flex-wrap gap-2">
+            {options?.map((option) => {
+              const isSelected = selectedValues.includes(option.value);
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => toggleValue(option.value)}
+                  disabled={disabled}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-primary-700 text-white border-primary-700"
+                      : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                  }`}
+                >
+                  {isSelected && <Check className="w-3.5 h-3.5" />}
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        );
+      }
       case "switch":
         return (
           <div className="flex items-center space-x-2">
@@ -148,6 +192,9 @@ export const CustomFormField: React.FC<FormFieldProps> = ({
         return (
           <Input
             type="number"
+            min={min}
+            max={max}
+            step={step}
             placeholder={placeholder}
             {...field}
             className={`border-gray-200 p-4 ${inputClassName}`}

@@ -1,10 +1,15 @@
 "use client";
 
-import Card from '@/components/Card';
-import Header from '@/components/Header';
-import Loading from '@/components/Loading';
-import { useGetAuthUserQuery, useGetPropertiesQuery, useGetTenantQuery } from '@/state/api'
-import React from 'react'
+import Card from "@/components/Card";
+import Header from "@/components/Header";
+import Loading from "@/components/Loading";
+import {
+  useGetAuthUserQuery,
+  useGetPropertiesQuery,
+  useGetTenantQuery,
+  useRemoveFavoritePropertyMutation,
+} from "@/state/api";
+import React from "react";
 
 const Favourites = () => {
   const { data: authUser } = useGetAuthUserQuery();
@@ -14,6 +19,11 @@ const Favourites = () => {
       skip: !authUser?.cognitoInfo?.userId,
     }
   );
+  const [removeFavorite] = useRemoveFavoritePropertyMutation();
+
+  const hasFavorites = Boolean(
+    tenant?.favorites && tenant.favorites.length > 0
+  );
 
   const {
     data: favoriteProperties,
@@ -21,12 +31,21 @@ const Favourites = () => {
     error,
   } = useGetPropertiesQuery(
     { favoriteIds: tenant?.favorites?.map((fav: { id: number }) => fav.id) },
-    { skip: !tenant?.favorites || tenant?.favorites.length === 0 }
+    { skip: !hasFavorites }
   );
+
+  const handleRemoveFavorite = async (propertyId: number) => {
+    if (!authUser?.cognitoInfo?.userId) return;
+    await removeFavorite({
+      cognitoId: authUser.cognitoInfo.userId,
+      propertyId,
+    });
+  };
 
   if (isLoading) return <Loading />;
   if (error) return <div>Error loading favorites</div>;
 
+  const displayedFavorites = hasFavorites ? favoriteProperties || [] : [];
 
   return (
     <div className="dashboard-container">
@@ -35,22 +54,22 @@ const Favourites = () => {
         subtitle="Browse and manage your saved property listings"
       />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {favoriteProperties?.map((property) => (
+        {displayedFavorites.map((property) => (
           <Card
             key={property.id}
             property={property}
             isFavorite={true}
-            onFavoriteToggle={() => { }}
-            showFavoriteButton={false}
-            propertyLink={`/tenants/residences/${property.id}`}
+            onFavoriteToggle={() => handleRemoveFavorite(property.id)}
+            showFavoriteButton={true}
+            propertyLink={`/search/${property.id}`}
           />
         ))}
       </div>
-      {(!favoriteProperties || favoriteProperties.length === 0) && (
+      {displayedFavorites.length === 0 && (
         <p>You don&lsquo;t have any favorited properties</p>
       )}
     </div>
   );
-}
+};
 
 export default Favourites;

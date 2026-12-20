@@ -73,6 +73,12 @@ export const api = createApi({
           return { error: error.message || "Could not fetch user data" };
         }
       },
+      providesTags: (result) => {
+        if (!result?.userInfo) return [];
+        return result.userRole === "manager"
+          ? [{ type: "Managers", id: result.userInfo.id }]
+          : [{ type: "Tenants", id: result.userInfo.id }];
+      },
     }),
 
     updateManagerSettings: build.mutation<

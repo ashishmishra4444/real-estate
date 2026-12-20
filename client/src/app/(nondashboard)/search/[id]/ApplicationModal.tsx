@@ -10,7 +10,7 @@ import { Form } from "@/components/ui/form";
 import { ApplicationFormData, applicationSchema } from "@/lib/schemas";
 import { useCreateApplicationMutation, useGetAuthUserQuery } from "@/state/api";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 const ApplicationModal = ({
@@ -31,6 +31,18 @@ const ApplicationModal = ({
     },
   });
 
+  // Prefill from logged-in tenant profile while still allowing alternate contact details
+  useEffect(() => {
+    if (isOpen && authUser?.userInfo) {
+      form.reset({
+        name: authUser.userInfo.name || "",
+        email: authUser.userInfo.email || "",
+        phoneNumber: authUser.userInfo.phoneNumber || "",
+        message: "",
+      });
+    }
+  }, [isOpen, authUser, form]);
+
   const onSubmit = async (data: ApplicationFormData) => {
     if (!authUser || authUser.userRole !== "tenant") {
       console.error(
@@ -39,14 +51,17 @@ const ApplicationModal = ({
       return;
     }
 
-    await createApplication({
+    const result = await createApplication({
       ...data,
       applicationDate: new Date().toISOString(),
       status: "Pending",
       propertyId: propertyId,
       tenantCognitoId: authUser.cognitoInfo.userId,
     });
-    onClose();
+    if (!("error" in result)) {
+      form.reset();
+      onClose();
+    }
   };
 
   return (
@@ -54,6 +69,10 @@ const ApplicationModal = ({
       <DialogContent className="bg-white">
         <DialogHeader className="mb-4">
           <DialogTitle>Submit Application for this Property</DialogTitle>
+          <p className="text-xs text-gray-500">
+            Pre-filled from your profile. Update if you want to use alternate
+            contact details for this application.
+          </p>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">

@@ -15,11 +15,83 @@ import {
   useGetPropertyLeasesQuery,
   useGetPropertyQuery,
 } from "@/state/api";
+import { Lease, Payment } from "@/types/prismaTypes";
 import { ArrowDownToLine, ArrowLeft, Check, Download } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React from "react";
+
+const getCurrentMonthPaymentStatus = (
+  payments: Payment[] | undefined,
+  leaseId: number
+) => {
+  const currentDate = new Date();
+  const currentMonthPayment = payments?.find(
+    (payment) =>
+      payment.leaseId === leaseId &&
+      new Date(payment.dueDate).getMonth() === currentDate.getMonth() &&
+      new Date(payment.dueDate).getFullYear() === currentDate.getFullYear()
+  );
+  return currentMonthPayment?.paymentStatus || "Not Paid";
+};
+
+const TenantLeaseRow = ({ lease }: { lease: Lease }) => {
+  const { data: payments, isLoading } = useGetPaymentsQuery(lease.id);
+  const paymentStatus = isLoading
+    ? "Loading..."
+    : getCurrentMonthPaymentStatus(payments, lease.id);
+
+  return (
+    <TableRow className="h-24">
+      <TableCell>
+        <div className="flex items-center space-x-3">
+          <Image
+            src="/landing-i1.png"
+            alt={lease.tenant.name}
+            width={40}
+            height={40}
+            className="rounded-full"
+          />
+          <div>
+            <div className="font-semibold">{lease.tenant.name}</div>
+            <div className="text-sm text-gray-500">{lease.tenant.email}</div>
+          </div>
+        </div>
+      </TableCell>
+      <TableCell>
+        <div>{new Date(lease.startDate).toLocaleDateString()} -</div>
+        <div>{new Date(lease.endDate).toLocaleDateString()}</div>
+      </TableCell>
+      <TableCell>${lease.rent.toFixed(2)}</TableCell>
+      <TableCell>
+        <span
+          className={`px-2 py-1 rounded-full text-xs font-semibold ${
+            paymentStatus === "Paid"
+              ? "bg-green-100 text-green-800 border-green-300"
+              : paymentStatus === "Loading..."
+                ? "bg-gray-100 text-gray-600 border-gray-300"
+                : "bg-red-100 text-red-800 border-red-300"
+          }`}
+        >
+          {paymentStatus === "Paid" && (
+            <Check className="w-4 h-4 inline-block mr-1" />
+          )}
+          {paymentStatus}
+        </span>
+      </TableCell>
+      <TableCell>{lease.tenant.phoneNumber}</TableCell>
+      <TableCell>
+        <button
+          className={`border border-gray-300 text-gray-700 py-2 px-4 rounded-md flex items-center justify-center font-semibold hover:bg-primary-700 hover:text-primary-50 cursor-pointer`}
+        >
+          <ArrowDownToLine className="w-4 h-4 mr-1" />
+          Download Agreement
+        </button>
+      </TableCell>
+    </TableRow>
+  );
+};
 
 const PropertyTenants = () => {
   const { id } = useParams();
@@ -29,21 +101,8 @@ const PropertyTenants = () => {
     useGetPropertyQuery(propertyId);
   const { data: leases, isLoading: leasesLoading } =
     useGetPropertyLeasesQuery(propertyId);
-  const { data: payments, isLoading: paymentsLoading } =
-    useGetPaymentsQuery(propertyId);
 
-  if (propertyLoading || leasesLoading || paymentsLoading) return <Loading />;
-
-  const getCurrentMonthPaymentStatus = (leaseId: number) => {
-    const currentDate = new Date();
-    const currentMonthPayment = payments?.find(
-      (payment) =>
-        payment.leaseId === leaseId &&
-        new Date(payment.dueDate).getMonth() === currentDate.getMonth() &&
-        new Date(payment.dueDate).getFullYear() === currentDate.getFullYear()
-    );
-    return currentMonthPayment?.paymentStatus || "Not Paid";
-  };
+  if (propertyLoading || leasesLoading) return <Loading />;
 
   return (
     <div className="dashboard-container">
@@ -94,58 +153,20 @@ const PropertyTenants = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {leases?.map((lease) => (
-                  <TableRow key={lease.id} className="h-24">
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <Image
-                          src="/landing-i1.png"
-                          alt={lease.tenant.name}
-                          width={40}
-                          height={40}
-                          className="rounded-full"
-                        />
-                        <div>
-                          <div className="font-semibold">
-                            {lease.tenant.name}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {lease.tenant.email}
-                          </div>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        {new Date(lease.startDate).toLocaleDateString()} -
-                      </div>
-                      <div>{new Date(lease.endDate).toLocaleDateString()}</div>
-                    </TableCell>
-                    <TableCell>${lease.rent.toFixed(2)}</TableCell>
-                    <TableCell>
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${getCurrentMonthPaymentStatus(lease.id) === "Paid"
-                          ? "bg-green-100 text-green-800 border-green-300"
-                          : "bg-red-100 text-red-800 border-red-300"
-                          }`}
-                      >
-                        {getCurrentMonthPaymentStatus(lease.id) === "Paid" && (
-                          <Check className="w-4 h-4 inline-block mr-1" />
-                        )}
-                        {getCurrentMonthPaymentStatus(lease.id)}
-                      </span>
-                    </TableCell>
-                    <TableCell>{lease.tenant.phoneNumber}</TableCell>
-                    <TableCell>
-                      <button
-                        className={`border border-gray-300 text-gray-700 py-2 px-4 rounded-md flex items-center justify-center font-semibold hover:bg-primary-700 hover:text-primary-50 cursor-pointer`}
-                      >
-                        <ArrowDownToLine className="w-4 h-4 mr-1" />
-                        Download Agreement
-                      </button>
+                {leases && leases.length > 0 ? (
+                  leases.map((lease) => (
+                    <TenantLeaseRow key={lease.id} lease={lease} />
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="text-center text-gray-500 py-8"
+                    >
+                      No active tenants or leases for this property yet.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </div>

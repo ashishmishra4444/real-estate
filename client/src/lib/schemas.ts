@@ -4,19 +4,38 @@ import { PropertyTypeEnum } from "@/lib/constants";
 export const propertySchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
-  pricePerMonth: z.coerce.number().positive().min(0).int(),
-  securityDeposit: z.coerce.number().positive().min(0).int(),
-  applicationFee: z.coerce.number().positive().min(0).int(),
+  pricePerMonth: z.coerce
+    .number()
+    .int("Monthly rent must be a whole number")
+    .min(1, "Monthly rent must be at least 1"),
+  securityDeposit: z.coerce
+    .number()
+    .int("Security deposit must be a whole number")
+    .min(0, "Security deposit cannot be negative"),
+  applicationFee: z.coerce
+    .number()
+    .int("Application fee must be a whole number")
+    .min(0, "Application fee cannot be negative"),
   isPetsAllowed: z.boolean(),
   isParkingIncluded: z.boolean(),
   photoUrls: z
     .array(z.instanceof(File))
     .min(1, "At least one photo is required"),
-  amenities: z.string().min(1, "Amenities are required"),
-  highlights: z.string().min(1, "Highlights are required"),
-  beds: z.coerce.number().positive().min(0).max(10).int(),
-  baths: z.coerce.number().positive().min(0).max(10).int(),
-  squareFeet: z.coerce.number().int().positive(),
+  amenities: z.array(z.string()).min(1, "At least one amenity is required"),
+  highlights: z.array(z.string()).min(1, "At least one highlight is required"),
+  beds: z.coerce
+    .number()
+    .int("Beds must be a whole number")
+    .min(0, "Beds cannot be negative")
+    .max(10, "Maximum 10 beds"),
+  baths: z.coerce
+    .number()
+    .min(0.5, "Must have at least 0.5 baths")
+    .max(10, "Maximum 10 baths"),
+  squareFeet: z.coerce
+    .number()
+    .int("Square feet must be a whole number")
+    .min(1, "Square feet must be at least 1"),
   propertyType: z.enum(PropertyTypeEnum),
   address: z.string().min(1, "Address is required"),
   city: z.string().min(1, "City is required"),

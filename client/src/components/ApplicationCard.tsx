@@ -70,15 +70,21 @@ const ApplicationCard = ({
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Start Date:</span>{" "}
-            {new Date(application.lease?.startDate).toLocaleDateString()}
+            {application.lease?.startDate
+              ? new Date(application.lease.startDate).toLocaleDateString()
+              : "N/A"}
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">End Date:</span>{" "}
-            {new Date(application.lease?.endDate).toLocaleDateString()}
+            {application.lease?.endDate
+              ? new Date(application.lease.endDate).toLocaleDateString()
+              : "N/A"}
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Next Payment:</span>{" "}
-            {new Date(application.lease?.nextPaymentDate).toLocaleDateString()}
+            {application.lease?.nextPaymentDate
+              ? new Date(application.lease.nextPaymentDate).toLocaleDateString()
+              : "N/A"}
           </div>
         </div>
 
@@ -97,21 +103,33 @@ const ApplicationCard = ({
             <div>
               <Image
                 src="/landing-i1.png"
-                alt={contactPerson.name}
+                alt={
+                  userType === "manager"
+                    ? application.name || contactPerson.name
+                    : contactPerson.name
+                }
                 width={40}
                 height={40}
                 className="rounded-full mr-2 min-w-10 min-h-10"
               />
             </div>
             <div className="flex flex-col gap-2">
-              <div className="font-semibold">{contactPerson.name}</div>
-              <div className="text-sm flex items-center text-primary-600">
-                <PhoneCall className="w-5 h-5 mr-2" />
-                {contactPerson.phoneNumber}
+              <div className="font-semibold">
+                {userType === "manager"
+                  ? application.name || contactPerson.name
+                  : contactPerson.name}
               </div>
               <div className="text-sm flex items-center text-primary-600">
-                <Mail className="w-5 h-5 mr-2" />
-                {contactPerson.email}
+                <PhoneCall className="w-5 h-5 mr-2 shrink-0" />
+                {(userType === "manager"
+                  ? application.phoneNumber || contactPerson.phoneNumber
+                  : contactPerson.phoneNumber) || "Not provided"}
+              </div>
+              <div className="text-sm flex items-center text-primary-600">
+                <Mail className="w-5 h-5 mr-2 shrink-0" />
+                {userType === "manager"
+                  ? application.email || contactPerson.email
+                  : contactPerson.email}
               </div>
             </div>
           </div>

@@ -72,10 +72,10 @@ const CardCompact = ({
           <div className="flex text-xs xl:text-sm items-center">
             <Star className="w-3.5 h-3.5 text-yellow-400 mr-1 shrink-0" />
             <span className="font-semibold">
-              {property.averageRating.toFixed(1)}
+              {(property.averageRating ?? 0).toFixed(1)}
             </span>
             <span className="text-gray-600 ml-1">
-              ({property.numberOfReviews})
+              ({property.numberOfReviews ?? 0})
             </span>
           </div>
         </div>

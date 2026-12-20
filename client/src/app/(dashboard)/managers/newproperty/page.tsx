@@ -26,8 +26,9 @@ const NewProperty = () => {
       isPetsAllowed: true,
       isParkingIncluded: true,
       photoUrls: [],
-      amenities: "",
-      highlights: "",
+      amenities: [],
+      highlights: [],
+      propertyType: PropertyTypeEnum.Apartment,
       beds: 1,
       baths: 1,
       squareFeet: 1000,
@@ -52,7 +53,7 @@ const NewProperty = () => {
           formData.append("photos", file);
         });
       } else if (Array.isArray(value)) {
-        formData.append(key, JSON.stringify(value));
+        formData.append(key, value.join(","));
       } else {
         formData.append(key, String(value));
       }
@@ -97,17 +98,23 @@ const NewProperty = () => {
                 name="pricePerMonth"
                 label="Price per Month"
                 type="number"
+                min={1}
+                step={1}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomFormField
                   name="securityDeposit"
                   label="Security Deposit"
                   type="number"
+                  min={0}
+                  step={1}
                 />
                 <CustomFormField
                   name="applicationFee"
                   label="Application Fee"
                   type="number"
+                  min={0}
+                  step={1}
                 />
               </div>
             </div>
@@ -122,16 +129,24 @@ const NewProperty = () => {
                   name="beds"
                   label="Number of Beds"
                   type="number"
+                  min={0}
+                  max={10}
+                  step={1}
                 />
                 <CustomFormField
                   name="baths"
                   label="Number of Baths"
                   type="number"
+                  min={0.5}
+                  max={10}
+                  step={0.5}
                 />
                 <CustomFormField
                   name="squareFeet"
                   label="Square Feet"
                   type="number"
+                  min={1}
+                  step={1}
                 />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -170,19 +185,19 @@ const NewProperty = () => {
                 <CustomFormField
                   name="amenities"
                   label="Amenities"
-                  type="select"
+                  type="multi-select"
                   options={Object.keys(AmenityEnum).map((amenity) => ({
                     value: amenity,
-                    label: amenity,
+                    label: amenity.replace(/([A-Z])/g, " $1").trim(),
                   }))}
                 />
                 <CustomFormField
                   name="highlights"
                   label="Highlights"
-                  type="select"
+                  type="multi-select"
                   options={Object.keys(HighlightEnum).map((highlight) => ({
                     value: highlight,
-                    label: highlight,
+                    label: highlight.replace(/([A-Z])/g, " $1").trim(),
                   }))}
                 />
               </div>
