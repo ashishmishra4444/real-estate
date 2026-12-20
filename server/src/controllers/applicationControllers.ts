@@ -34,6 +34,7 @@ export const listApplications = async (
           },
         },
         tenant: true,
+        lease: true,
       },
     });
 
@@ -46,34 +47,20 @@ export const listApplications = async (
       return nextPaymentDate;
     }
 
-    const formattedApplications = await Promise.all(
-      applications.map(async (app) => {
-        const lease = await prisma.lease.findFirst({
-          where: {
-            tenant: {
-              cognitoId: app.tenantCognitoId,
-            },
-            propertyId: app.propertyId,
-          },
-          orderBy: { startDate: "desc" },
-        });
-
-        return {
-          ...app,
-          property: {
-            ...app.property,
-            address: app.property.location.address,
-          },
-          manager: app.property.manager,
-          lease: lease
-            ? {
-                ...lease,
-                nextPaymentDate: calculateNextPaymentDate(lease.startDate),
-              }
-            : null,
-        };
-      }),
-    );
+    const formattedApplications = applications.map((app) => ({
+      ...app,
+      property: {
+        ...app.property,
+        address: app.property.location.address,
+      },
+      manager: app.property.manager,
+      lease: app.lease
+        ? {
+            ...app.lease,
+            nextPaymentDate: calculateNextPaymentDate(app.lease.startDate),
+          }
+        : null,
+    }));
 
     res.json(formattedApplications);
   } catch (error: any) {
@@ -90,7 +77,6 @@ export const createApplication = async (
   try {
     const {
       applicationDate,
-      status,
       propertyId,
       tenantCognitoId,
       name,
@@ -99,9 +85,10 @@ export const createApplication = async (
       message,
     } = req.body;
 
+    const propertyIdNumber = Number(propertyId);
     const property = await prisma.property.findUnique({
-      where: { id: propertyId },
-      select: { pricePerMonth: true, securityDeposit: true },
+      where: { id: propertyIdNumber },
+      select: { id: true },
     });
 
     if (!property) {
@@ -109,52 +96,45 @@ export const createApplication = async (
       return;
     }
 
-    const newApplication = await prisma.$transaction(async (prisma) => {
-      // Create lease first
-      const lease = await prisma.lease.create({
-        data: {
-          startDate: new Date(), // Today
-          endDate: new Date(
-            new Date().setFullYear(new Date().getFullYear() + 1),
-          ), // 1 year from today
-          rent: property.pricePerMonth,
-          deposit: property.securityDeposit,
-          property: {
-            connect: { id: propertyId },
-          },
-          tenant: {
-            connect: { cognitoId: tenantCognitoId },
-          },
-        },
-      });
+    const existingApplication = await prisma.application.findFirst({
+      where: {
+        propertyId: propertyIdNumber,
+        tenantCognitoId,
+        status: { in: ["Pending", "Approved"] },
+      },
+      orderBy: { applicationDate: "desc" },
+    });
 
-      // Then create application with lease connection
-      const application = await prisma.application.create({
-        data: {
-          applicationDate: new Date(applicationDate),
-          status,
-          name,
-          email,
-          phoneNumber,
-          message,
-          property: {
-            connect: { id: propertyId },
-          },
-          tenant: {
-            connect: { cognitoId: tenantCognitoId },
-          },
-          lease: {
-            connect: { id: lease.id },
-          },
-        },
-        include: {
-          property: true,
-          tenant: true,
-          lease: true,
-        },
-      });
+    if (existingApplication) {
+      const conflictMessage =
+        existingApplication.status === "Approved"
+          ? "You have already been approved for this property."
+          : "You already have a pending application for this property.";
+      res.status(409).json({ message: conflictMessage });
+      return;
+    }
 
-      return application;
+    // Create the application without a lease; a lease is only created when approved
+    const newApplication = await prisma.application.create({
+      data: {
+        applicationDate: new Date(applicationDate),
+        status: "Pending",
+        name,
+        email,
+        phoneNumber,
+        message,
+        property: {
+          connect: { id: propertyIdNumber },
+        },
+        tenant: {
+          connect: { cognitoId: tenantCognitoId },
+        },
+      },
+      include: {
+        property: true,
+        tenant: true,
+        lease: true,
+      },
     });
 
     res.status(201).json(newApplication);
@@ -187,42 +167,39 @@ export const updateApplicationStatus = async (
       return;
     }
 
-    if (status === "Approved") {
-      const newLease = await prisma.lease.create({
-        data: {
-          startDate: new Date(),
-          endDate: new Date(
-            new Date().setFullYear(new Date().getFullYear() + 1),
-          ),
-          rent: application.property.pricePerMonth,
-          deposit: application.property.securityDeposit,
-          propertyId: application.propertyId,
-          tenantCognitoId: application.tenantCognitoId,
-        },
-      });
-
-      // Update the property to connect the tenant
-      await prisma.property.update({
-        where: { id: application.propertyId },
-        data: {
-          tenants: {
-            connect: { cognitoId: application.tenantCognitoId },
+    if (status === "Approved" && !application.leaseId) {
+      await prisma.$transaction(async (tx) => {
+        const newLease = await tx.lease.create({
+          data: {
+            startDate: new Date(),
+            endDate: new Date(
+              new Date().setFullYear(new Date().getFullYear() + 1),
+            ),
+            rent: application.property.pricePerMonth,
+            deposit: application.property.securityDeposit,
+            propertyId: application.propertyId,
+            tenantCognitoId: application.tenantCognitoId,
           },
-        },
-      });
+        });
 
-      // Update the application with the new lease ID
-      await prisma.application.update({
-        where: { id: Number(id) },
-        data: { status, leaseId: newLease.id },
-        include: {
-          property: true,
-          tenant: true,
-          lease: true,
-        },
+        // Update the property to connect the tenant
+        await tx.property.update({
+          where: { id: application.propertyId },
+          data: {
+            tenants: {
+              connect: { cognitoId: application.tenantCognitoId },
+            },
+          },
+        });
+
+        // Update the application status and connect the newly created lease
+        await tx.application.update({
+          where: { id: Number(id) },
+          data: { status, leaseId: newLease.id },
+        });
       });
     } else {
-      // Update the application status (for both "Denied" and other statuses)
+      // Update the application status (for "Denied", "Pending", or already-leased approvals)
       await prisma.application.update({
         where: { id: Number(id) },
         data: { status },

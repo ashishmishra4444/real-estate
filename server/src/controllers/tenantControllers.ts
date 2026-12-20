@@ -82,8 +82,13 @@ export const getCurrentResidences = async (
   try {
     const { cognitoId } = req.params;
 
+    // Use the Lease table as the single source of truth for active residences
     const properties = await prisma.property.findMany({
-      where: { tenants: { some: { cognitoId: cognitoId as string } } },
+      where: {
+        leases: {
+          some: { tenantCognitoId: cognitoId as string },
+        },
+      },
       include: {
         location: true,
       },

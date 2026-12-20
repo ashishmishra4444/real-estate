@@ -220,6 +220,36 @@ export const createProperty = async (
       ...propertyData
     } = req.body;
 
+    const pricePerMonth = Number(propertyData.pricePerMonth);
+    const securityDeposit = Number(propertyData.securityDeposit);
+    const applicationFee = Number(propertyData.applicationFee);
+    const beds = Number(propertyData.beds);
+    const baths = Number(propertyData.baths);
+    const squareFeet = Number(propertyData.squareFeet);
+
+    if (
+      !Number.isFinite(pricePerMonth) ||
+      pricePerMonth < 1 ||
+      !Number.isFinite(securityDeposit) ||
+      securityDeposit < 0 ||
+      !Number.isFinite(applicationFee) ||
+      applicationFee < 0 ||
+      !Number.isInteger(beds) ||
+      beds < 0 ||
+      beds > 10 ||
+      !Number.isFinite(baths) ||
+      baths < 0.5 ||
+      baths > 10 ||
+      !Number.isInteger(squareFeet) ||
+      squareFeet < 1
+    ) {
+      res.status(400).json({
+        message:
+          "Invalid property details: rent and square feet must be positive, deposits/fees cannot be negative, beds must be 0-10, and baths must be 0.5-10.",
+      });
+      return;
+    }
+
     const photoUrls = await Promise.all(
       files.map(async (file) => {
         const uploadParams = {
@@ -279,20 +309,26 @@ export const createProperty = async (
         managerCognitoId,
         amenities:
           typeof propertyData.amenities === "string"
-            ? propertyData.amenities.split(",")
+            ? propertyData.amenities
+                .split(",")
+                .map((item: string) => item.trim())
+                .filter(Boolean)
             : [],
         highlights:
           typeof propertyData.highlights === "string"
-            ? propertyData.highlights.split(",")
+            ? propertyData.highlights
+                .split(",")
+                .map((item: string) => item.trim())
+                .filter(Boolean)
             : [],
         isPetsAllowed: propertyData.isPetsAllowed === "true",
         isParkingIncluded: propertyData.isParkingIncluded === "true",
-        pricePerMonth: Number.parseFloat(propertyData.pricePerMonth),
-        securityDeposit: Number.parseFloat(propertyData.securityDeposit),
-        applicationFee: Number.parseFloat(propertyData.applicationFee),
-        beds: Number.parseInt(propertyData.beds),
-        baths: Number.parseFloat(propertyData.baths),
-        squareFeet: Number.parseInt(propertyData.squareFeet),
+        pricePerMonth,
+        securityDeposit,
+        applicationFee,
+        beds,
+        baths,
+        squareFeet,
       },
       include: {
         location: true,
@@ -305,5 +341,43 @@ export const createProperty = async (
     res
       .status(500)
       .json({ message: `Error creating property: ${err.message}` });
+  }
+};
+
+export const getPropertyLeases = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const propertyId = Number(req.params.id);
+    const userId = req.user?.id;
+    const userRole = req.user?.role?.toLowerCase();
+
+    if (Number.isNaN(propertyId)) {
+      res.status(400).json({ message: "Invalid property ID" });
+      return;
+    }
+
+    if (!userId || !userRole) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
+    const leases = await prisma.lease.findMany({
+      where:
+        userRole === "manager"
+          ? { propertyId, property: { managerCognitoId: userId } }
+          : { propertyId, tenantCognitoId: userId },
+      include: {
+        tenant: true,
+        property: true,
+      },
+    });
+
+    res.json(leases);
+  } catch (error: any) {
+    res
+      .status(500)
+      .json({ message: `Error retrieving property leases: ${error.message}` });
   }
 };
