@@ -10,32 +10,34 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 const NewProperty = () => {
-  const [createProperty] = useCreatePropertyMutation();
+  const [createProperty, { isLoading }] = useCreatePropertyMutation();
   const { data: authUser } = useGetAuthUserQuery();
+  const router = useRouter();
 
   const form = useForm<PropertyFormInput, unknown, PropertyFormData>({
     resolver: zodResolver(propertySchema),
     defaultValues: {
       name: "",
       description: "",
-      pricePerMonth: 1000,
-      securityDeposit: 500,
-      applicationFee: 100,
+      pricePerMonth: 15000,
+      securityDeposit: 30000,
+      applicationFee: 500,
       isPetsAllowed: true,
       isParkingIncluded: true,
       photoUrls: [],
       amenities: [],
       highlights: [],
       propertyType: PropertyTypeEnum.Apartment,
-      beds: 1,
-      baths: 1,
-      squareFeet: 1000,
+      beds: 2,
+      baths: 2,
+      squareFeet: 1100,
       address: "",
       city: "",
       state: "",
-      country: "",
+      country: "India",
       postalCode: "",
     },
   });
@@ -61,7 +63,13 @@ const NewProperty = () => {
 
     formData.append("managerCognitoId", authUser.cognitoInfo.userId);
 
-    await createProperty(formData);
+    try {
+      await createProperty(formData).unwrap();
+      form.reset();
+      router.push("/managers/properties");
+    } catch {
+      // Keep the form populated; error toast is handled by withToast in api.ts
+    }
   };
 
   return (
@@ -93,10 +101,10 @@ const NewProperty = () => {
 
             {/* Fees */}
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold mb-4">Fees</h2>
+              <h2 className="text-lg font-semibold mb-4">Fees (INR ₹)</h2>
               <CustomFormField
                 name="pricePerMonth"
-                label="Price per Month"
+                label="Price per Month (₹)"
                 type="number"
                 min={1}
                 step={1}
@@ -104,14 +112,14 @@ const NewProperty = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomFormField
                   name="securityDeposit"
-                  label="Security Deposit"
+                  label="Security Deposit (₹)"
                   type="number"
                   min={0}
                   step={1}
                 />
                 <CustomFormField
                   name="applicationFee"
-                  label="Application Fee"
+                  label="Application Fee (₹)"
                   type="number"
                   min={0}
                   step={1}
@@ -137,9 +145,9 @@ const NewProperty = () => {
                   name="baths"
                   label="Number of Baths"
                   type="number"
-                  min={0.5}
+                  min={1}
                   max={10}
-                  step={0.5}
+                  step={1}
                 />
                 <CustomFormField
                   name="squareFeet"
@@ -242,9 +250,10 @@ const NewProperty = () => {
 
             <Button
               type="submit"
-              className="bg-primary-700 text-white w-full mt-8 cursor-pointer"
+              disabled={isLoading}
+              className="bg-primary-700 text-white w-full mt-8 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Create Property
+              {isLoading ? "Creating Property..." : "Create Property"}
             </Button>
           </form>
         </Form>

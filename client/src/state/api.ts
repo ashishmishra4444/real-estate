@@ -99,6 +99,9 @@ export const api = createApi({
       Partial<FiltersState> & { favoriteIds?: number[] }
     >({
       query: (filters) => {
+        const isState = filters.placeType === "region";
+        const isCountry = filters.placeType === "country";
+
         const params = cleanParams({
           location: filters.location,
           priceMin: filters.priceRange?.[0],
@@ -111,8 +114,12 @@ export const api = createApi({
           amenities: filters.amenities?.join(","),
           availableFrom: filters.availableFrom,
           favoriteIds: filters.favoriteIds?.join(","),
-          latitude: filters.coordinates?.[1],
-          longitude: filters.coordinates?.[0],
+          state: isState ? filters.location : undefined,
+          country: isCountry ? filters.location : undefined,
+          latitude:
+            !isState && !isCountry ? filters.coordinates?.[1] : undefined,
+          longitude:
+            !isState && !isCountry ? filters.coordinates?.[0] : undefined,
         });
 
         return { url: "properties", params };
@@ -131,7 +138,16 @@ export const api = createApi({
       },
     }),
 
-    getProperty: build.query<Property, number>({
+    getProperty: build.query<
+      Property & {
+        manager?: {
+          name: string;
+          email: string;
+          phoneNumber: string;
+        };
+      },
+      number
+    >({
       query: (id) => `properties/${id}`,
       providesTags: (result, error, id) => [{ type: "PropertyDetails", id }],
       async onQueryStarted(_, { queryFulfilled }) {

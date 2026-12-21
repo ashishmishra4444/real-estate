@@ -4,13 +4,15 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { AmenityIcons, PropertyTypeIcons } from '@/lib/constants';
-import { cleanParams, cn, formatEnumString, geocodeLocation } from '@/lib/utils';
-import { FiltersState, initialState, setFilters, setFiltersFullOpen } from '@/state';
+import { buildSearchQueryParams, cn, formatCurrency, formatEnumString, geocodeLocation } from '@/lib/utils';
+import { FiltersState, initialState, replaceFilters, setFilters, setFiltersFullOpen } from '@/state';
 import { useAppDispatch, useAppSelector } from '@/state/redux';
 import { debounce } from 'lodash';
 import { Search } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react'
+
+const MAX_MONTHLY_RENT = 150000;
 
 const FiltersFull = () => {
   const dispatch = useAppDispatch();
@@ -29,16 +31,7 @@ const FiltersFull = () => {
   const updateURL = useMemo(
     () =>
       debounce((newFilters: FiltersState) => {
-        const cleanFilters = cleanParams(newFilters);
-        const updatedSearchParams = new URLSearchParams();
-
-        Object.entries(cleanFilters).forEach(([key, value]) => {
-          updatedSearchParams.set(
-            key,
-            Array.isArray(value) ? value.join(",") : value.toString()
-          );
-        });
-
+        const updatedSearchParams = buildSearchQueryParams(newFilters);
         router.push(`${pathname}?${updatedSearchParams.toString()}`);
       }, 300),
     [pathname, router]
@@ -53,11 +46,17 @@ const FiltersFull = () => {
         localFilters.location.trim().toLowerCase() !==
           geocodedLocation.trim().toLowerCase()
       ) {
-        const coords = await geocodeLocation(localFilters.location);
-        if (coords) {
-          filtersToApply = { ...localFilters, coordinates: coords };
+        const place = await geocodeLocation(localFilters.location);
+        if (place) {
+          filtersToApply = {
+            ...localFilters,
+            location: place.name,
+            coordinates: place.coordinates,
+            placeType: place.placeType,
+            bbox: undefined,
+          };
           setLocalFilters(filtersToApply);
-          setGeocodedLocation(localFilters.location);
+          setGeocodedLocation(place.name);
         }
       }
 
@@ -72,7 +71,7 @@ const FiltersFull = () => {
   const handleReset = () => {
     setLocalFilters(initialState.filters);
     setGeocodedLocation(initialState.filters.location);
-    dispatch(setFilters(initialState.filters));
+    dispatch(replaceFilters(initialState.filters));
     updateURL(initialState.filters);
   };
 
@@ -87,13 +86,16 @@ const FiltersFull = () => {
 
   const handleLocationSearch = async () => {
     try {
-      const coords = await geocodeLocation(localFilters.location);
-      if (coords) {
+      const place = await geocodeLocation(localFilters.location);
+      if (place) {
         setLocalFilters((prev) => ({
           ...prev,
-          coordinates: coords,
+          location: place.name,
+          coordinates: place.coordinates,
+          placeType: place.placeType,
+          bbox: undefined,
         }));
-        setGeocodedLocation(localFilters.location);
+        setGeocodedLocation(place.name);
       }
     } catch (err) {
       console.error("Error search location: ", err);
@@ -128,6 +130,7 @@ const FiltersFull = () => {
               onClick={() => {
                 void handleLocationSearch();
               }}
+              aria-label="Search location"
               className="rounded-r-xl rounded-l-none border-l-0 border-black shadow-none border hover:bg-primary-700 hover:text-primary-50 cursor-pointer"
             >
               <Search className="w-4 h-4" />
@@ -165,14 +168,14 @@ const FiltersFull = () => {
 
         {/* Price Range */}
         <div>
-          <h4 className="font-bold mb-2">Price Range (Monthly)</h4>
+          <h4 className="font-bold mb-2">Price Range (Monthly Rent)</h4>
           <Slider
             min={0}
-            max={10000}
-            step={100}
+            max={MAX_MONTHLY_RENT}
+            step={1000}
             value={[
               localFilters.priceRange[0] ?? 0,
-              localFilters.priceRange[1] ?? 10000,
+              localFilters.priceRange[1] ?? MAX_MONTHLY_RENT,
             ]}
             onValueChange={(value: any) =>
               setLocalFilters((prev) => ({
@@ -181,9 +184,12 @@ const FiltersFull = () => {
               }))
             }
           />
-          <div className="flex justify-between mt-2">
-            <span>${localFilters.priceRange[0] ?? 0}</span>
-            <span>${localFilters.priceRange[1] ?? 10000}</span>
+          <div className="flex justify-between mt-2 text-sm text-gray-700">
+            <span>{formatCurrency(localFilters.priceRange[0] ?? 0)}</span>
+            <span>
+              {formatCurrency(localFilters.priceRange[1] ?? MAX_MONTHLY_RENT)}
+              {(localFilters.priceRange[1] ?? MAX_MONTHLY_RENT) >= MAX_MONTHLY_RENT ? "+" : ""}
+            </span>
           </div>
         </div>
 

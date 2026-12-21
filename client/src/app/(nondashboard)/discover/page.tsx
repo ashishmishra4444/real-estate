@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  ALL_INDIA_SEARCH_URL,
+  DEFAULT_SEARCH_URL,
+} from "@/lib/constants";
+import {
   ArrowRight,
   Building2,
   Castle,
@@ -14,49 +18,54 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-// Current seed-data cities (will be converted to Indian cities in Phase 2)
 const FEATURED_CITIES = [
   {
-    name: "Santa Monica",
-    region: "California",
-    description: "Coastal apartments steps from the beach and boardwalk.",
-    coordinates: "-118.496513,34.013654",
-    imageSrc: "/landing-splash.jpg",
+    name: "Bengaluru",
+    region: "Karnataka",
+    description: "Designer apartments and gated townships in Indiranagar & Whitefield.",
+    coordinates: "77.6412,12.9719",
+    imageSrc:
+      "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    name: "Pasadena",
-    region: "California",
-    description: "Tree-lined neighborhoods near cafes, parks, and transit.",
-    coordinates: "-118.144516,34.147785",
-    imageSrc: "/singlelisting-2.jpg",
+    name: "Mumbai",
+    region: "Maharashtra",
+    description: "Coastal luxury suites and residences in Bandra West and Pali Hill.",
+    coordinates: "72.8347,19.0607",
+    imageSrc:
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    name: "Malibu",
-    region: "California",
-    description: "Quiet ocean-view retreats with spacious outdoor living.",
-    coordinates: "-118.774518,34.025922",
-    imageSrc: "/singlelisting-3.jpg",
+    name: "New Delhi",
+    region: "Delhi NCR",
+    description: "Spacious builder floors and condos across South Delhi, Gurugram & Noida.",
+    coordinates: "77.2066,28.5494",
+    imageSrc:
+      "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    name: "New York",
-    region: "New York",
-    description: "Vibrant city living close to transit, dining, and culture.",
-    coordinates: "-74.005941,40.712784",
-    imageSrc: "/landing-call-to-action.jpg",
+    name: "Hyderabad",
+    region: "Telangana",
+    description: "Contemporary villas and family homes around Jubilee Hills and HITEC City.",
+    coordinates: "78.4071,17.4319",
+    imageSrc:
+      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    name: "Miami",
-    region: "Florida",
-    description: "Sunny waterfront residences with resort-style amenities.",
-    coordinates: "-80.130045,25.782551",
-    imageSrc: "/landing-discover-bg.jpg",
+    name: "Bhubaneswar",
+    region: "Odisha",
+    description: "Modern gated apartments near Patia, Infocity, and Cuttack twin city.",
+    coordinates: "85.8189,20.3533",
+    imageSrc:
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
   },
   {
-    name: "Beverly Hills",
-    region: "California",
-    description: "Upscale villas and residences in prime neighborhoods.",
-    coordinates: "-118.400356,34.073620",
-    imageSrc: "/singlelisting-2.jpg",
+    name: "Jaipur",
+    region: "Rajasthan",
+    description: "Sunlit sandstone villas and serene homes in Malviya Nagar.",
+    coordinates: "75.813,26.8549",
+    imageSrc:
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
   },
 ];
 
@@ -64,37 +73,37 @@ const LIFESTYLE_PICKS = [
   {
     title: "Modern Apartments",
     description: "Low-maintenance city apartments ready for move-in.",
-    href: "/search?propertyType=Apartment",
+    href: `${DEFAULT_SEARCH_URL}&propertyType=Apartment`,
     icon: Building2,
   },
   {
     title: "Spacious Villas",
     description: "Private standalone homes with extra space and comfort.",
-    href: "/search?propertyType=Villa",
+    href: `${DEFAULT_SEARCH_URL}&propertyType=Villa`,
     icon: Castle,
   },
   {
     title: "Work-From-Home Ready",
     description: "Listings equipped with WiFi and high-speed internet.",
-    href: "/search?amenities=HighSpeedInternet,WiFi",
+    href: `${DEFAULT_SEARCH_URL}&amenities=HighSpeedInternet,WiFi`,
     icon: Wifi,
   },
   {
     title: "Fitness & Pool Living",
     description: "Properties with on-site gyms and swimming pools.",
-    href: "/search?amenities=Gym,Pool",
+    href: `${DEFAULT_SEARCH_URL}&amenities=Gym,Pool`,
     icon: Dumbbell,
   },
   {
     title: "Family-Friendly (3+ Beds)",
     description: "Roomy homes with three or more bedrooms for families.",
-    href: "/search?beds=3",
+    href: `${DEFAULT_SEARCH_URL}&beds=3`,
     icon: Users,
   },
   {
     title: "Pet-Friendly & Parking",
     description: "Homes that welcome pets and include dedicated parking.",
-    href: "/search?amenities=PetsAllowed,Parking",
+    href: `${DEFAULT_SEARCH_URL}&amenities=PetsAllowed,Parking`,
     icon: PawPrint,
   },
 ];
@@ -103,27 +112,28 @@ const DiscoverPage = () => {
   return (
     <div className="w-full min-h-screen bg-gray-50">
       {/* Hero Banner */}
-      <section className="relative h-72 md:h-80 w-full flex items-center justify-center overflow-hidden">
+      <section className="relative shrink-0 h-72 md:h-80 w-full flex items-center justify-center overflow-hidden">
         <Image
-          src="/landing-discover-bg.jpg"
-          alt="Discover cities and neighborhoods"
+          src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=85"
+          alt="Discover cities and neighborhoods across India"
           fill
+          sizes="100vw"
           className="object-cover object-center"
           priority
         />
-        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/65" />
         <div className="relative z-10 text-center text-white max-w-3xl px-6">
           <h1 className="text-3xl md:text-5xl font-bold mb-3">
             Discover Your Next Neighborhood
           </h1>
-          <p className="text-gray-200 text-base md:text-lg mb-6">
-            Jump straight into curated cities or pick a lifestyle filter to find
-            homes that fit how you live.
+          <p className="text-gray-100 text-base md:text-lg mb-6">
+            Explore curated Indian cities from metros to emerging hubs, or pick
+            a lifestyle filter to find homes that fit how you live.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
-              href="/search"
-              className="inline-flex items-center gap-2 bg-secondary-500 hover:bg-secondary-600 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors"
+              href={ALL_INDIA_SEARCH_URL}
+              className="inline-flex items-center gap-2 bg-secondary-500 hover:bg-secondary-600 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-lg"
             >
               Browse All Listings
               <ArrowRight className="w-4 h-4" />

@@ -109,7 +109,7 @@ const AppSidebar = ({ userType }: AppSidebarProps) => {
                                         isSidebarOpen ? "text-blue-600" : "ml-1.25"
                                     )}
                                 >
-                                    <Link href={link.href} className="w-full" scroll={false}>
+                                    <Link href={link.href} className="w-full">
                                         <div className="flex items-center gap-3">
                                             <link.icon
                                                 className={`h-5 w-5 ${isActive ? "text-blue-600" : "text-gray-600"

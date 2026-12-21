@@ -1,11 +1,17 @@
 import { Button } from "@/components/ui/button";
-import { useGetApplicationsQuery, useGetAuthUserQuery } from "@/state/api";
+import {
+  useGetApplicationsQuery,
+  useGetAuthUserQuery,
+  useGetPropertyQuery,
+} from "@/state/api";
+import { getLanguagesForState } from "@/lib/constants";
 import { Phone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 
 const ContactWidget = ({ onOpenModal, propertyId }: ContactWidgetProps) => {
   const { data: authUser } = useGetAuthUserQuery();
+  const { data: property } = useGetPropertyQuery(propertyId);
   const router = useRouter();
 
   const isTenant = authUser?.userRole?.toString().toLowerCase() === "tenant";
@@ -76,18 +82,30 @@ const ContactWidget = ({ onOpenModal, propertyId }: ContactWidgetProps) => {
     }
   }
 
+  const managerName = property?.manager?.name || "Property Manager";
+  const managerPhone = property?.manager?.phoneNumber;
+
   return (
     <div className="bg-white border border-primary-200 rounded-2xl p-7 h-fit min-w-75">
       {/* Contact Property */}
-      <div className="flex items-center gap-5 mb-4 border border-primary-200 p-4 rounded-xl">
-        <div className="flex items-center p-4 bg-primary-900 rounded-full">
+      <div className="flex items-center gap-4 mb-4 border border-primary-200 p-4 rounded-xl">
+        <div className="flex items-center p-4 bg-primary-900 rounded-full shrink-0">
           <Phone className="text-primary-50" size={15} />
         </div>
-        <div>
-          <p>Contact This Property</p>
-          <div className="text-lg font-bold text-primary-800">
-            (424) 340-5574
-          </div>
+        <div className="min-w-0">
+          <p className="text-sm text-gray-500">Contact {managerName}</p>
+          {managerPhone ? (
+            <a
+              href={`tel:${managerPhone.replace(/\s+/g, "")}`}
+              className="text-lg font-bold text-primary-800 hover:underline block truncate"
+            >
+              {managerPhone}
+            </a>
+          ) : (
+            <div className="text-base font-semibold text-gray-600">
+              Phone not provided
+            </div>
+          )}
         </div>
       </div>
       <Button
@@ -109,9 +127,11 @@ const ContactWidget = ({ onOpenModal, propertyId }: ContactWidgetProps) => {
 
       <hr className="my-4" />
       <div className="text-sm">
-        <div className="text-primary-600 mb-1">Language: English, Bahasa.</div>
+        <div className="text-primary-600 mb-1">
+          Languages: {getLanguagesForState(property?.location?.state)}.
+        </div>
         <div className="text-primary-600">
-          Open by appointment on Monday - Sunday
+          Open by appointment on Monday - Sunday (9:00 AM - 7:00 PM IST)
         </div>
       </div>
     </div>

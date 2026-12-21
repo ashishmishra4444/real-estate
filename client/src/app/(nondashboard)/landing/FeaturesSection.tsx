@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { DEFAULT_SEARCH_URL } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -37,11 +38,11 @@ const features = [
     description:
       "Get access to user reviews and ratings for a better understanding of rental options.",
     linkText: "Search",
-    linkHref: "/search",
+    linkHref: DEFAULT_SEARCH_URL,
   },
   {
     imageSrc: "/landing-search1.png",
-    title: "Simplify Your Rental Search with Advanced",
+    title: "Simplify Your Rental Search with Advanced Filters",
     description:
       "Find trustworthy and verified rental listings to ensure a hassle-free experience.",
     linkText: "Discover",
@@ -67,7 +68,7 @@ const FeaturesSection = () => {
         </motion.h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 xl:gap-16">
           {features.map((feature, index) => (
-            <motion.div key={index} variants={itemVariants}>
+            <motion.div key={index} variants={itemVariants} className="h-full">
               <FeatureCard {...feature} />
             </motion.div>
           ))}
@@ -90,7 +91,7 @@ const FeatureCard = ({
   linkText: string;
   linkHref: string;
 }) => (
-  <div className="text-center">
+  <div className="text-center flex flex-col h-full">
     <div className="p-4 rounded-lg mb-4 flex items-center justify-center h-48">
       <Image
         src={imageSrc}
@@ -104,8 +105,7 @@ const FeatureCard = ({
     <p className="mb-4">{description}</p>
     <Link
       href={linkHref}
-      className="inline-block border border-gray-300 rounded px-4 py-2 hover:bg-gray-100"
-      scroll={false}
+      className="mt-auto self-center inline-block border border-gray-300 rounded px-4 py-2 hover:bg-gray-100"
     >
       {linkText}
     </Link>

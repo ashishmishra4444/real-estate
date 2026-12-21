@@ -58,7 +58,6 @@ const FooterSection = () => {
           <Link
             href="/"
             className="text-xl font-bold transition-all hover:opacity-70"
-            scroll={false}
           >
             RENT<span className="font-medium text-secondary-500">ORA</span>
           </Link>

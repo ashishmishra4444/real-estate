@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/state/redux";
 import { useRouter } from "next/navigation";
-import { setFilters } from "@/state";
+import { initialState, replaceFilters } from "@/state";
+import { buildSearchQueryParams, geocodeLocation } from "@/lib/utils";
 
 const HeroSection = () => {
   const dispatch = useAppDispatch();
@@ -19,25 +20,17 @@ const HeroSection = () => {
       const trimmedQuery = searchQuery.trim();
       if (!trimmedQuery) return;
 
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-          trimmedQuery
-        )}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
-        }&fuzzyMatch=true`
-      );
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
-        dispatch(
-          setFilters({
-            location: trimmedQuery,
-            coordinates: [lng, lat],
-          })
-        );
-        const params = new URLSearchParams({
-          location: trimmedQuery,
-          coordinates: `${lng},${lat}`,
-        });
+      const place = await geocodeLocation(trimmedQuery);
+      if (place) {
+        const nextFilters = {
+          ...initialState.filters,
+          location: place.name,
+          coordinates: place.coordinates,
+          placeType: place.placeType,
+          bbox: undefined,
+        };
+        dispatch(replaceFilters(nextFilters));
+        const params = buildSearchQueryParams(nextFilters);
         router.push(`/search?${params.toString()}`);
       }
     } catch (error) {
@@ -77,6 +70,11 @@ const HeroSection = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  void handleLocationSearch();
+                }
+              }}
               placeholder="Search by city, neighborhood or address"
               className="w-full max-w-lg rounded-none rounded-l-xl border-none bg-white h-12"
             />

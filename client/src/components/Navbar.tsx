@@ -1,6 +1,6 @@
 "use client";
 
-import { NAVBAR_HEIGHT } from "@/lib/constants";
+import { DEFAULT_SEARCH_URL, NAVBAR_HEIGHT } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -44,7 +44,6 @@ const Navbar = () => {
           <Link
             href="/"
             className="cursor-pointer hover:text-primary-300!"
-            scroll={false}
           >
             <div className="flex items-center gap-3">
               <Image
@@ -70,7 +69,7 @@ const Navbar = () => {
                 router.push(
                   authUser.userRole?.toLowerCase() === "manager"
                     ? "/managers/newproperty"
-                    : "/search"
+                    : DEFAULT_SEARCH_URL
                 )
               }
             >

@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AmenityIcons, HighlightIcons } from "@/lib/constants";
-import { formatEnumString } from "@/lib/utils";
+import { formatCurrency, formatEnumString } from "@/lib/utils";
 import { useGetPropertyQuery } from "@/state/api";
 import { HelpCircle } from "lucide-react";
 import React from "react";
@@ -79,24 +79,24 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             <TabsTrigger value="pets" className="cursor-pointer">Pets</TabsTrigger>
             <TabsTrigger value="parking" className="cursor-pointer">Parking</TabsTrigger>
           </TabsList>
-          <TabsContent value="required-fees" className="w-1/3">
+          <TabsContent value="required-fees" className="w-full sm:w-1/2">
             <p className="font-semibold mt-5 mb-2">One time move in fees</p>
             <hr />
-            <div className="flex justify-between py-2 bg-secondary-50">
+            <div className="flex justify-between py-2 px-2 bg-secondary-50">
               <span className="text-primary-700 font-medium">
                 Application Fee
               </span>
               <span className="text-primary-700">
-                ${property.applicationFee}
+                {formatCurrency(property.applicationFee)}
               </span>
             </div>
             <hr />
-            <div className="flex justify-between py-2 bg-secondary-50">
+            <div className="flex justify-between py-2 px-2 bg-secondary-50">
               <span className="text-primary-700 font-medium">
                 Security Deposit
               </span>
               <span className="text-primary-700">
-                ${property.securityDeposit}
+                {formatCurrency(property.securityDeposit)}
               </span>
             </div>
             <hr />

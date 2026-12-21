@@ -1,3 +1,7 @@
+import {
+  DEFAULT_SEARCH_COORDINATES,
+  DEFAULT_SEARCH_LOCATION,
+} from "@/lib/constants";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface FiltersState {
@@ -10,6 +14,8 @@ export interface FiltersState {
   priceRange: [number, number] | [null, null];
   squareFeet: [number, number] | [null, null];
   coordinates: [number, number];
+  placeType?: string;
+  bbox?: [number, number, number, number];
 }
 
 interface InitialStateTypes {
@@ -20,7 +26,7 @@ interface InitialStateTypes {
 
 export const initialState: InitialStateTypes = {
   filters: {
-    location: "Los Angeles",
+    location: DEFAULT_SEARCH_LOCATION,
     beds: "any",
     baths: "any",
     propertyType: "any",
@@ -28,7 +34,7 @@ export const initialState: InitialStateTypes = {
     availableFrom: "any",
     priceRange: [null, null],
     squareFeet: [null, null],
-    coordinates: [-118.25, 34.05],
+    coordinates: DEFAULT_SEARCH_COORDINATES,
   },
   isFiltersFullOpen: false,
   viewMode: "grid",
@@ -40,6 +46,9 @@ export const globalSlice = createSlice({
   reducers: {
     setFilters: (state, action: PayloadAction<Partial<FiltersState>>) => {
       state.filters = { ...state.filters, ...action.payload };
+    },
+    replaceFilters: (state, action: PayloadAction<FiltersState>) => {
+      state.filters = action.payload;
     },
     toggleFiltersFullOpen: (state) => {
       state.isFiltersFullOpen = !state.isFiltersFullOpen;
@@ -55,6 +64,7 @@ export const globalSlice = createSlice({
 
 export const {
   setFilters,
+  replaceFilters,
   toggleFiltersFullOpen,
   setFiltersFullOpen,
   setViewMode,

@@ -113,6 +113,45 @@ export const PropertyTypeIcons: Record<PropertyTypeEnum, LucideIcon> = {
 // Add this constant at the end of the file
 export const NAVBAR_HEIGHT = 52; // in pixels
 
+export const DEFAULT_SEARCH_LOCATION = "New Delhi";
+export const DEFAULT_SEARCH_COORDINATES: [number, number] = [77.2066, 28.5494];
+export const DEFAULT_SEARCH_URL = `/search?${new URLSearchParams({
+  location: DEFAULT_SEARCH_LOCATION,
+  coordinates: DEFAULT_SEARCH_COORDINATES.join(","),
+}).toString()}`;
+export const ALL_INDIA_SEARCH_URL = "/search?location=India&placeType=country";
+
+export const STATE_LANGUAGES: Record<string, string> = {
+  odisha: "English, Hindi, Odia",
+  orissa: "English, Hindi, Odia",
+  karnataka: "English, Kannada, Hindi",
+  maharashtra: "English, Hindi, Marathi",
+  kerala: "English, Malayalam, Hindi",
+  "tamil nadu": "English, Tamil",
+  telangana: "English, Telugu, Hindi",
+  "andhra pradesh": "English, Telugu, Hindi",
+  "west bengal": "English, Bengali, Hindi",
+  gujarat: "English, Gujarati, Hindi",
+  goa: "English, Konkani, Hindi",
+  punjab: "English, Punjabi, Hindi",
+  assam: "English, Assamese, Hindi",
+  delhi: "English, Hindi",
+  haryana: "English, Hindi",
+  "uttar pradesh": "English, Hindi",
+  "madhya pradesh": "English, Hindi",
+  rajasthan: "English, Hindi",
+  chandigarh: "English, Hindi, Punjabi",
+  bihar: "English, Hindi",
+  jharkhand: "English, Hindi",
+  uttarakhand: "English, Hindi",
+  "himachal pradesh": "English, Hindi",
+};
+
+export function getLanguagesForState(state?: string | null): string {
+  if (!state) return "English, Hindi";
+  return STATE_LANGUAGES[state.trim().toLowerCase()] || "English, Hindi";
+}
+
 // Test users for development
 export const testUsers = {
   tenant: {

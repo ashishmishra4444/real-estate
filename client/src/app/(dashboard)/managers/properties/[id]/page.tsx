@@ -15,6 +15,7 @@ import {
   useGetPropertyLeasesQuery,
   useGetPropertyQuery,
 } from "@/state/api";
+import { formatCurrency } from "@/lib/utils";
 import { Lease, Payment } from "@/types/prismaTypes";
 import { ArrowDownToLine, ArrowLeft, Check, Download } from "lucide-react";
 import Image from "next/image";
@@ -63,7 +64,7 @@ const TenantLeaseRow = ({ lease }: { lease: Lease }) => {
         <div>{new Date(lease.startDate).toLocaleDateString()} -</div>
         <div>{new Date(lease.endDate).toLocaleDateString()}</div>
       </TableCell>
-      <TableCell>${lease.rent.toFixed(2)}</TableCell>
+      <TableCell>{formatCurrency(lease.rent)}</TableCell>
       <TableCell>
         <span
           className={`px-2 py-1 rounded-full text-xs font-semibold ${

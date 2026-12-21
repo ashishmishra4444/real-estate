@@ -53,16 +53,27 @@ const Listings = () => {
   if (isLoading) return <>Loading...</>;
   if (isError || !properties) return <div>Failed to fetch properties</div>;
 
+  const isAreaSearch =
+    filters.placeType === "region" || filters.placeType === "country";
+
   return (
     <div className="w-full">
-      <h3 className="text-sm px-4 font-bold">
-        {properties.length}{" "}
-        <span className="text-gray-700 font-normal">
-          Places in {filters.location}
-        </span>
-      </h3>
+      <div className="px-4">
+        <h3 className="text-sm font-bold">
+          {properties.length}{" "}
+          <span className="text-gray-700 font-normal">
+            {properties.length === 1 ? "Place" : "Places"}{" "}
+            {isAreaSearch ? "in" : "near"} {filters.location}
+          </span>
+        </h3>
+        {!isAreaSearch && (
+          <p className="text-xs text-gray-500 mt-0.5">
+            Showing homes within 50 km
+          </p>
+        )}
+      </div>
       <div className="flex">
-        <div className="p-4 w-full">
+        <div className={`p-4 w-full ${viewMode === "grid" ? "space-y-5" : ""}`}>
           {properties?.map((property) =>
             viewMode === "grid" ? (
               <Card

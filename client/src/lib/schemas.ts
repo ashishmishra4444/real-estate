@@ -30,7 +30,8 @@ export const propertySchema = z.object({
     .max(10, "Maximum 10 beds"),
   baths: z.coerce
     .number()
-    .min(0.5, "Must have at least 0.5 baths")
+    .int("Baths must be a whole number")
+    .min(1, "Must have at least 1 bath")
     .max(10, "Maximum 10 baths"),
   squareFeet: z.coerce
     .number()

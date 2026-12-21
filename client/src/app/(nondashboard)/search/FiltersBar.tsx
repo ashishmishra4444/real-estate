@@ -3,13 +3,15 @@ import { useAppDispatch, useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { cleanParams, cn, formatPriceValue, geocodeLocation } from "@/lib/utils";
+import { buildSearchQueryParams, cn, formatPriceValue, geocodeLocation, LocationSuggestion, searchLocations } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Filter, Grid, List, Search } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { PropertyTypeIcons } from "@/lib/constants";
 
+const MIN_PRICE_OPTIONS = [5000, 10000, 15000, 20000, 30000, 50000, 75000, 100000];
+const MAX_PRICE_OPTIONS = [10000, 15000, 20000, 30000, 50000, 75000, 100000, 150000];
 
 const FiltersBar = () => {
   const dispatch = useAppDispatch();
@@ -24,28 +26,50 @@ const FiltersBar = () => {
 
   const [searchInput, setSearchInput] = useState(filters.location);
 
+  const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
   useEffect(() => {
     setSearchInput(filters.location);
   }, [filters.location]);
+
+  const fetchSuggestions = useMemo(
+    () =>
+      debounce(async (value: string) => {
+        if (value.trim().length < 2) {
+          setSuggestions([]);
+          return;
+        }
+        const results = await searchLocations(value);
+        setSuggestions(results);
+      }, 250),
+    []
+  );
+
+  const applyLocation = (place: LocationSuggestion) => {
+    const newFilters: FiltersState = {
+      ...filters,
+      location: place.name,
+      coordinates: place.coordinates,
+      placeType: place.placeType,
+      bbox: undefined,
+    };
+    setSearchInput(place.name);
+    setSuggestions([]);
+    setShowSuggestions(false);
+    dispatch(setFilters(newFilters));
+    updateURL(newFilters);
+  };
 
 
   const updateURL = useMemo(
     () =>
       debounce((newFilters: FiltersState) => {
-        const cleanFilters = cleanParams(newFilters);
-        const updatedSearchParams = new URLSearchParams();
-
-        Object.entries(cleanFilters).forEach(([key, value]) => {
-          updatedSearchParams.set(
-            key,
-            Array.isArray(value) ? value.join(",") : value.toString()
-          );
-        });
-
+        const updatedSearchParams = buildSearchQueryParams(newFilters);
         router.push(`${pathname}?${updatedSearchParams.toString()}`);
       }, 300),
     [pathname, router]
-  )
+  );
 
   const handleFilterChange = (
     key: string,
@@ -73,20 +97,8 @@ const FiltersBar = () => {
   };
 
   const handleLocationSearch = async () => {
-    try {
-      const coords = await geocodeLocation(searchInput);
-      if (coords) {
-        const newFilters: FiltersState = {
-          ...filters,
-          location: searchInput,
-          coordinates: coords,
-        };
-        dispatch(setFilters(newFilters));
-        updateURL(newFilters);
-      }
-    } catch (err) {
-      console.error("Error search location: ", err);
-    }
+    const place = suggestions[0] || (await geocodeLocation(searchInput));
+    if (place) applyLocation(place);
   };
 
   return (
@@ -107,28 +119,58 @@ const FiltersBar = () => {
         </Button>
 
         {/* Search Location */}
-        <div className="flex items-center">
+        <div className="relative flex items-center">
           <Input
-            placeholder="Search location"
+            placeholder="Search city or state"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearchInput(value);
+              setShowSuggestions(true);
+              void fetchSuggestions(value);
+            }}
+            onFocus={() => {
+              if (suggestions.length > 0) setShowSuggestions(true);
+            }}
+            onBlur={() => {
+              setTimeout(() => setShowSuggestions(false), 150);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 void handleLocationSearch();
               }
             }}
-            className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
+            className="w-44 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
           />
           <Button
             type="button"
             onClick={() => {
               void handleLocationSearch();
             }}
+            aria-label="Search location"
             className={`rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none 
               border hover:bg-primary-700 hover:text-primary-50 cursor-pointer`}
           >
             <Search className="w-4 h-4" />
           </Button>
+          {showSuggestions && suggestions.length > 0 && (
+            <ul className="absolute left-0 top-full mt-1 w-72 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden">
+              {suggestions.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onMouseDown={() => applyLocation(item)}
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="truncate">{item.placeName}</span>
+                    <span className="text-[11px] uppercase text-gray-400 shrink-0">
+                      {item.placeType === "region" ? "State" : item.placeType}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Price Range */}
@@ -147,9 +189,9 @@ const FiltersBar = () => {
             </SelectTrigger>
             <SelectContent className="bg-white" position="popper" sideOffset={4}>
               <SelectItem className="cursor-pointer" value="any">Any Min Price</SelectItem>
-              {[500, 1000, 1500, 2000, 3000, 5000, 10000].map((price) => (
+              {MIN_PRICE_OPTIONS.map((price) => (
                 <SelectItem className="cursor-pointer" key={price} value={price.toString()}>
-                  ${price / 1000}k+
+                  {formatPriceValue(price, true)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -169,9 +211,9 @@ const FiltersBar = () => {
             </SelectTrigger>
             <SelectContent className="bg-white" position="popper" sideOffset={4}>
               <SelectItem className="cursor-pointer" value="any">Any Max Price</SelectItem>
-              {[1000, 2000, 3000, 5000, 10000].map((price) => (
+              {MAX_PRICE_OPTIONS.map((price) => (
                 <SelectItem className="cursor-pointer" key={price} value={price.toString()}>
-                  &lt;${price / 1000}k
+                  {formatPriceValue(price, false)}
                 </SelectItem>
               ))}
             </SelectContent>

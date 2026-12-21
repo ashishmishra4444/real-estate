@@ -6,6 +6,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useAppSelector } from "@/state/redux";
 import { useGetPropertiesQuery } from "@/state/api";
 import { Property } from "@/types/prismaTypes";
+import { formatCurrency } from "@/lib/utils";
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN as string;
 
@@ -13,18 +14,19 @@ const Map = () => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
-  const lastCoordsRef = useRef<[number, number] | null>(null);
+  const lastViewRef = useRef<string | null>(null);
   const filters = useAppSelector((state) => state.global.filters);
-  const lng = filters.coordinates?.[0] ?? -74.5;
-  const lat = filters.coordinates?.[1] ?? 40;
+  const lng = filters.coordinates?.[0] ?? 77.2066;
+  const lat = filters.coordinates?.[1] ?? 28.5494;
+  const isAreaSearch =
+    filters.placeType === "region" || filters.placeType === "country";
 
   const {
     data: properties,
     isLoading,
+    isFetching,
     isError,
   } = useGetPropertiesQuery(filters);
-
-  console.log("properties-->>", properties);
 
   // Initialize Mapbox map once so it never flashes or recreates on filter/property updates
   useEffect(() => {
@@ -34,12 +36,12 @@ const Map = () => {
     const map = new mapboxgl.Map({
       container,
       style: process.env.NEXT_PUBLIC_MAPBOX_STYLE_URL,
-      center: [lng, lat],
-      zoom: 9,
+      center: isAreaSearch ? [78.9629, 20.5937] : [lng, lat],
+      zoom: isAreaSearch ? 4.5 : 9,
     });
 
     mapRef.current = map;
-    lastCoordsRef.current = [lng, lat];
+    lastViewRef.current = isAreaSearch ? "init" : `city:${lng},${lat}`;
 
     map.on("styleimagemissing", (e) => {
       if (!map.hasImage(e.id)) {
@@ -72,27 +74,27 @@ const Map = () => {
       markersRef.current = [];
       map.remove();
       mapRef.current = null;
-      lastCoordsRef.current = null;
+      lastViewRef.current = null;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Smoothly recenter the existing map when coordinates actually change
+  // Smoothly flyTo city coordinates when searching a city or neighborhood
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || isAreaSearch) return;
 
-    const prev = lastCoordsRef.current;
-    if (prev && prev[0] === lng && prev[1] === lat) return;
+    const viewKey = `city:${lng},${lat}`;
+    if (lastViewRef.current === viewKey) return;
+    lastViewRef.current = viewKey;
 
-    lastCoordsRef.current = [lng, lat];
     map.flyTo({
       center: [lng, lat],
       zoom: 9,
       essential: true,
     });
-  }, [lng, lat]);
+  }, [lng, lat, isAreaSearch]);
 
-  // Sync markers in place without tearing down the map canvas
+  // Sync markers in place without tearing down the map canvas, and auto-fit state/country bounds
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -109,7 +111,48 @@ const Map = () => {
       if (path) path.setAttribute("fill", "#000000");
       return marker;
     });
-  }, [properties]);
+
+    if (!isAreaSearch || isFetching) return;
+
+    const areaKey = `area:${filters.placeType}:${filters.location}:${properties
+      .map((p) => p.id)
+      .join(",")}`;
+    if (lastViewRef.current === areaKey) return;
+
+    const isInitialFit = !lastViewRef.current || lastViewRef.current === "init";
+    lastViewRef.current = areaKey;
+
+    if (properties.length === 0) {
+      map.flyTo({
+        center: [78.9629, 20.5937],
+        zoom: 4.5,
+        essential: true,
+      });
+    } else if (properties.length === 1) {
+      map.flyTo({
+        center: [
+          properties[0].location.coordinates.longitude,
+          properties[0].location.coordinates.latitude,
+        ],
+        zoom: 11,
+        duration: isInitialFit ? 0 : 700,
+        essential: true,
+      });
+    } else {
+      const bounds = new mapboxgl.LngLatBounds();
+      properties.forEach((property) => {
+        bounds.extend([
+          property.location.coordinates.longitude,
+          property.location.coordinates.latitude,
+        ]);
+      });
+      map.fitBounds(bounds, {
+        padding: 60,
+        maxZoom: 11,
+        duration: isInitialFit ? 0 : 700,
+      });
+    }
+  }, [properties, isAreaSearch, isFetching, filters.placeType, filters.location]);
 
   return (
     <div className="basis-5/12 grow min-w-0 relative rounded-xl overflow-hidden">
@@ -136,20 +179,21 @@ const Map = () => {
 };
 
 const createPropertyMarker = (property: Property, map: mapboxgl.Map) => {
+  const thumbUrl = property.photoUrls?.[0] || "/placeholder.jpg";
   const marker = new mapboxgl.Marker()
     .setLngLat([
       property.location.coordinates.longitude,
       property.location.coordinates.latitude,
     ])
     .setPopup(
-      new mapboxgl.Popup().setHTML(
+      new mapboxgl.Popup({ offset: 25 }).setHTML(
         `
         <div class="marker-popup">
-          <div class="marker-popup-image"></div>
+          <img src="${thumbUrl}" alt="${property.name}" class="marker-popup-image" onerror="this.src='/placeholder.jpg'" />
           <div>
             <a href="/search/${property.id}" target="_blank" class="marker-popup-title">${property.name}</a>
             <p class="marker-popup-price">
-              $${property.pricePerMonth}
+              ${formatCurrency(property.pricePerMonth)}
               <span class="marker-popup-price-unit"> / month</span>
             </p>
           </div>

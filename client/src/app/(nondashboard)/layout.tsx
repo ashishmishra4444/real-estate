@@ -29,11 +29,13 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   if (authLoading || isLoading) return <>Loading...</>;
 
+  const isSearchPage = pathname === "/search";
+
   return (
-    <div className="h-full w-full">
+    <div className={isSearchPage ? "h-full w-full" : "min-h-screen w-full"}>
       <Navbar />
       <main
-        className={`h-full flex w-full flex-col`}
+        className={`${isSearchPage ? "h-full" : "min-h-screen"} flex w-full flex-col`}
         style={{ paddingTop: `${NAVBAR_HEIGHT}px` }}
       >
         {children}

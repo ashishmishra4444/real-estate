@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/utils";
 import { Bath, Bed, Heart, House, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +47,6 @@ const CardCompact = ({
                 <Link
                   href={propertyLink}
                   className="hover:underline hover:text-blue-600"
-                  scroll={false}
                 >
                   {property.name}
                 </Link>
@@ -96,7 +96,7 @@ const CardCompact = ({
           </div>
 
           <p className="text-sm xl:text-base font-bold whitespace-nowrap">
-            ${property.pricePerMonth.toFixed(0)}
+            {formatCurrency(property.pricePerMonth)}
             <span className="text-gray-600 text-xs font-normal"> /mo</span>
           </p>
         </div>

@@ -24,11 +24,13 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                     userRole === "manager" ? "/managers/properties" : "/tenants/favorites",
                     { scroll: false }
                 )
+            } else if (!userRole) {
+                router.replace("/signin");
             } else {
                 setIsLoading(false)
             }
         } else if (!authLoading) {
-            setIsLoading(false)
+            router.replace("/signin");
         }
     }, [authUser, authLoading, router, pathname])
 
