@@ -2,71 +2,71 @@
   {
     "id": 1,
     "cognitoId": "010be580-60a1-70ae-780e-18a6fd94ad32",
-    "name": "John Smith",
-    "email": "john.smith@example.com",
-    "phoneNumber": "+1 (555) 123-4567"
+    "name": "Rajesh Mohanty",
+    "email": "rajesh.mohanty@rentora.in",
+    "phoneNumber": "+91 94370 11223"
   },
   {
     "id": 2,
-    "cognitoId": "us-east-2:23456789-90ab-cdef-1234-567890abcdef",
-    "name": "Sarah Johnson",
-    "email": "sarah.johnson@example.com",
-    "phoneNumber": "+1 (555) 987-6543"
+    "cognitoId": "ap-south-1:23456789-90ab-cdef-1234-567890abcdef",
+    "name": "Priya Patel",
+    "email": "priya.patel@rentora.in",
+    "phoneNumber": "+91 98610 44556"
   },
   {
     "id": 3,
-    "cognitoId": "us-east-2:34567890-90ab-cdef-1234-567890abcdef",
-    "name": "Michael Brown",
-    "email": "michael.brown@example.com",
-    "phoneNumber": "+1 (555) 456-7890"
+    "cognitoId": "ap-south-1:34567890-90ab-cdef-1234-567890abcdef",
+    "name": "Arjun Nair",
+    "email": "arjun.nair@rentora.in",
+    "phoneNumber": "+91 98450 77889"
   },
   {
     "id": 4,
-    "cognitoId": "us-east-2:45678901-90ab-cdef-1234-567890abcdef",
-    "name": "Emily Davis",
-    "email": "emily.davis@example.com",
-    "phoneNumber": "+1 (555) 234-5678"
+    "cognitoId": "ap-south-1:45678901-90ab-cdef-1234-567890abcdef",
+    "name": "Sneha Deshmukh",
+    "email": "sneha.deshmukh@rentora.in",
+    "phoneNumber": "+91 98201 33445"
   },
   {
     "id": 5,
-    "cognitoId": "us-east-2:56789012-90ab-cdef-1234-567890abcdef",
-    "name": "Robert Wilson",
-    "email": "robert.wilson@example.com",
-    "phoneNumber": "+1 (555) 876-5432"
+    "cognitoId": "ap-south-1:56789012-90ab-cdef-1234-567890abcdef",
+    "name": "Vikram Sharma",
+    "email": "vikram.sharma@rentora.in",
+    "phoneNumber": "+91 98110 66778"
   },
   {
     "id": 6,
-    "cognitoId": "us-east-2:67890123-90ab-cdef-1234-567890abcdef",
-    "name": "Lisa Thompson",
-    "email": "lisa.thompson@example.com",
-    "phoneNumber": "+1 (555) 345-6789"
+    "cognitoId": "ap-south-1:67890123-90ab-cdef-1234-567890abcdef",
+    "name": "Ananya Reddy",
+    "email": "ananya.reddy@rentora.in",
+    "phoneNumber": "+91 97012 99001"
   },
   {
     "id": 7,
-    "cognitoId": "us-east-2:78901234-90ab-cdef-1234-567890abcdef",
-    "name": "Daniel Martinez",
-    "email": "daniel.martinez@example.com",
-    "phoneNumber": "+1 (555) 789-0123"
+    "cognitoId": "ap-south-1:78901234-90ab-cdef-1234-567890abcdef",
+    "name": "Karthik Subramanian",
+    "email": "karthik.s@rentora.in",
+    "phoneNumber": "+91 98400 22334"
   },
   {
     "id": 8,
-    "cognitoId": "us-east-2:89012345-90ab-cdef-1234-567890abcdef",
-    "name": "Olivia Garcia",
-    "email": "olivia.garcia@example.com",
-    "phoneNumber": "+1 (555) 678-9012"
+    "cognitoId": "ap-south-1:89012345-90ab-cdef-1234-567890abcdef",
+    "name": "Subhasmita Das",
+    "email": "subhasmita.das@rentora.in",
+    "phoneNumber": "+91 94380 55667"
   },
   {
     "id": 9,
-    "cognitoId": "us-east-2:90123456-90ab-cdef-1234-567890abcdef",
-    "name": "Ethan Rodriguez",
-    "email": "ethan.rodriguez@example.com",
-    "phoneNumber": "+1 (555) 567-8901"
+    "cognitoId": "ap-south-1:90123456-90ab-cdef-1234-567890abcdef",
+    "name": "Sourav Chatterjee",
+    "email": "sourav.c@rentora.in",
+    "phoneNumber": "+91 98301 88990"
   },
   {
     "id": 10,
-    "cognitoId": "us-east-2:01234567-90ab-cdef-1234-567890abcdef",
-    "name": "Sophia Kim",
-    "email": "sophia.kim@example.com",
-    "phoneNumber": "+1 (555) 456-7890"
+    "cognitoId": "ap-south-1:01234567-90ab-cdef-1234-567890abcdef",
+    "name": "Meera Kulkarni",
+    "email": "meera.kulkarni@rentora.in",
+    "phoneNumber": "+91 97654 12340"
   }
 ]

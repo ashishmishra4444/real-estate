@@ -1,92 +1,722 @@
 [
   {
     "id": 1,
-    "country": "United States",
-    "city": "Pasadena",
-    "state": "CA",
-    "address": "123 Colorado Blvd",
-    "postalCode": "91105",
-    "coordinates": "POINT(-118.144516 34.147785)"
+    "country": "India",
+    "city": "Bhubaneswar",
+    "state": "Odisha",
+    "address": "Tower B, KIIT Square Enclave, Patia",
+    "postalCode": "751024",
+    "coordinates": "POINT(85.8189 20.3533)"
   },
   {
     "id": 2,
-    "country": "United States",
-    "city": "Santa Monica",
-    "state": "CA",
-    "address": "456 Ocean Ave",
-    "postalCode": "90401",
-    "coordinates": "POINT(-118.496513 34.013654)"
+    "country": "India",
+    "city": "Cuttack",
+    "state": "Odisha",
+    "address": "Plot 9B/42, CDA Sector 9, Markat Nagar",
+    "postalCode": "753014",
+    "coordinates": "POINT(85.8287 20.4794)"
   },
   {
     "id": 3,
-    "country": "United States",
-    "city": "Burbank",
-    "state": "CA",
-    "address": "789 Hollywood Way",
-    "postalCode": "91505",
-    "coordinates": "POINT(-118.328661 34.180839)"
+    "country": "India",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "address": "48, 12th Main Road, HAL 2nd Stage, Indiranagar",
+    "postalCode": "560038",
+    "coordinates": "POINT(77.6412 12.9719)"
   },
   {
     "id": 4,
-    "country": "United States",
-    "city": "Long Beach",
-    "state": "CA",
-    "address": "101 Pine Ave",
-    "postalCode": "90802",
-    "coordinates": "POINT(-118.192604 33.766720)"
+    "country": "India",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "address": "Prestige Meadow Lane, ITPL Main Road, Whitefield",
+    "postalCode": "560066",
+    "coordinates": "POINT(77.7499 12.9698)"
   },
   {
     "id": 5,
-    "country": "United States",
-    "city": "New York",
-    "state": "NY",
-    "address": "555 Manhattan Ave",
-    "postalCode": "10001",
-    "coordinates": "POINT(-74.005941 40.712784)"
+    "country": "India",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "address": "Sea Breeze Residency, Pali Hill, Bandra West",
+    "postalCode": "400050",
+    "coordinates": "POINT(72.8347 19.0607)"
   },
   {
     "id": 6,
-    "country": "United States",
-    "city": "Malibu",
-    "state": "CA",
-    "address": "888 Malibu Road",
-    "postalCode": "90265",
-    "coordinates": "POINT(-118.774518 34.025922)"
+    "country": "India",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "address": "Lane 6, North Main Road, Koregaon Park",
+    "postalCode": "411001",
+    "coordinates": "POINT(73.8939 18.5362)"
   },
   {
     "id": 7,
-    "country": "United States",
-    "city": "Glendale",
-    "state": "CA",
-    "address": "777 Brand Blvd",
-    "postalCode": "91203",
-    "coordinates": "POINT(-118.254708 34.142508)"
+    "country": "India",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "address": "E-18, Hauz Khas Enclave, South Delhi",
+    "postalCode": "110016",
+    "coordinates": "POINT(77.2066 28.5494)"
   },
   {
     "id": 8,
-    "country": "United States",
-    "city": "Torrance",
-    "state": "CA",
-    "address": "555 Torrance Blvd",
-    "postalCode": "90503",
-    "coordinates": "POINT(-118.352575 33.835849)"
+    "country": "India",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "address": "A-402, Hamilton Court, DLF Phase 4",
+    "postalCode": "122009",
+    "coordinates": "POINT(77.0818 28.4675)"
   },
   {
     "id": 9,
-    "country": "United States",
-    "city": "Miami",
-    "state": "FL",
-    "address": "1234 Ocean Dr",
-    "postalCode": "33139",
-    "coordinates": "POINT(-80.130045 25.782551)"
+    "country": "India",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "address": "Tower C, Stellar Enclave, Sector 62",
+    "postalCode": "201309",
+    "coordinates": "POINT(77.3679 28.6279)"
   },
   {
     "id": 10,
-    "country": "United States",
-    "city": "Beverly Hills",
-    "state": "CA",
-    "address": "789 Rodeo Dr",
-    "postalCode": "90210",
-    "coordinates": "POINT(-118.400356 34.073620)"
+    "country": "India",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "address": "Road No. 36, Jubilee Hills",
+    "postalCode": "500033",
+    "coordinates": "POINT(78.4071 17.4319)"
+  },
+  {
+    "id": 11,
+    "country": "India",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "address": "14, Gandhi Nagar 1st Main Road, Adyar",
+    "postalCode": "600020",
+    "coordinates": "POINT(80.2565 13.0067)"
+  },
+  {
+    "id": 12,
+    "country": "India",
+    "city": "Kolkata",
+    "state": "West Bengal",
+    "address": "Block BP, Sector V, Salt Lake City",
+    "postalCode": "700091",
+    "coordinates": "POINT(88.4318 22.5726)"
+  },
+  {
+    "id": 13,
+    "country": "India",
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "address": "302, Mondeal Heights Enclave, Bodakdev",
+    "postalCode": "380054",
+    "coordinates": "POINT(72.5074 23.0396)"
+  },
+  {
+    "id": 14,
+    "country": "India",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "address": "B-19, Gaurav Tower Marg, Malviya Nagar",
+    "postalCode": "302017",
+    "coordinates": "POINT(75.813 26.8549)"
+  },
+  {
+    "id": 15,
+    "country": "India",
+    "city": "Kochi",
+    "state": "Kerala",
+    "address": "Flat 6A, Lulu Cyber Park Road, Edappally",
+    "postalCode": "682024",
+    "coordinates": "POINT(76.3084 10.0261)"
+  },
+  {
+    "id": 16,
+    "country": "India",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "address": "42, Scheme No. 54, Vijay Nagar",
+    "postalCode": "452010",
+    "coordinates": "POINT(75.8937 22.7533)"
+  },
+  {
+    "id": 17,
+    "country": "India",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": "House 1142, Sector 22B, Near Rose Garden",
+    "postalCode": "160022",
+    "coordinates": "POINT(76.7745 30.7333)"
+  },
+  {
+    "id": 18,
+    "country": "India",
+    "city": "Panaji",
+    "state": "Goa",
+    "address": "Villa 7, Campal Heritage Lane, Panaji",
+    "postalCode": "403001",
+    "coordinates": "POINT(73.818 15.4909)"
+  },
+  {
+    "id": 19,
+    "country": "India",
+    "city": "Rourkela",
+    "state": "Odisha",
+    "address": "Plot C-18, Civil Township, Near Panposh Road",
+    "postalCode": "769004",
+    "coordinates": "POINT(84.8536 22.2492)"
+  },
+  {
+    "id": 20,
+    "country": "India",
+    "city": "Sambalpur",
+    "state": "Odisha",
+    "address": "22 Modipara Main Road, Near Jail Chowk",
+    "postalCode": "768001",
+    "coordinates": "POINT(83.9701 21.4669)"
+  },
+  {
+    "id": 21,
+    "country": "India",
+    "city": "Puri",
+    "state": "Odisha",
+    "address": "14 Station Road, Near Balagandi Square",
+    "postalCode": "752002",
+    "coordinates": "POINT(85.829 19.811)"
+  },
+  {
+    "id": 22,
+    "country": "India",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "address": "80 Feet Road, 4th Block, Koramangala",
+    "postalCode": "560034",
+    "coordinates": "POINT(77.6245 12.9352)"
+  },
+  {
+    "id": 23,
+    "country": "India",
+    "city": "Mysuru",
+    "state": "Karnataka",
+    "address": "3rd Main Road, Gokulam 2nd Stage",
+    "postalCode": "570002",
+    "coordinates": "POINT(76.6285 12.3239)"
+  },
+  {
+    "id": 24,
+    "country": "India",
+    "city": "Hubballi",
+    "state": "Karnataka",
+    "address": "Shirur Park, Vidyanagar Main Road",
+    "postalCode": "580031",
+    "coordinates": "POINT(75.124 15.3647)"
+  },
+  {
+    "id": 25,
+    "country": "India",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "address": "Hiranandani Gardens, Central Avenue, Powai",
+    "postalCode": "400076",
+    "coordinates": "POINT(72.9125 19.1197)"
+  },
+  {
+    "id": 26,
+    "country": "India",
+    "city": "Nagpur",
+    "state": "Maharashtra",
+    "address": "West High Court Road, Dharampeth",
+    "postalCode": "440010",
+    "coordinates": "POINT(79.0609 21.1422)"
+  },
+  {
+    "id": 27,
+    "country": "India",
+    "city": "Nashik",
+    "state": "Maharashtra",
+    "address": "Model Colony, Off College Road",
+    "postalCode": "422005",
+    "coordinates": "POINT(73.76 20.0063)"
+  },
+  {
+    "id": 28,
+    "country": "India",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "address": "Sector C, Pocket 8, Vasant Kunj",
+    "postalCode": "110070",
+    "coordinates": "POINT(77.156 28.529)"
+  },
+  {
+    "id": 29,
+    "country": "India",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "address": "Plot 22, Pocket 3, Sector 12, Dwarka",
+    "postalCode": "110078",
+    "coordinates": "POINT(77.0419 28.5921)"
+  },
+  {
+    "id": 30,
+    "country": "India",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "address": "Block FD, Near Kohat Enclave, Pitampura",
+    "postalCode": "110034",
+    "coordinates": "POINT(77.131 28.698)"
+  },
+  {
+    "id": 31,
+    "country": "India",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "address": "Block J, Press Enclave Road, Saket",
+    "postalCode": "110017",
+    "coordinates": "POINT(77.213 28.5245)"
+  },
+  {
+    "id": 32,
+    "country": "India",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "address": "Sector 49, Main Sohna Road",
+    "postalCode": "122018",
+    "coordinates": "POINT(77.0445 28.409)"
+  },
+  {
+    "id": 33,
+    "country": "India",
+    "city": "Faridabad",
+    "state": "Haryana",
+    "address": "House 214, Sector 15A, Near Crown Plaza",
+    "postalCode": "121007",
+    "coordinates": "POINT(77.3178 28.3995)"
+  },
+  {
+    "id": 34,
+    "country": "India",
+    "city": "Panchkula",
+    "state": "Haryana",
+    "address": "Plot 44, Sector 11, Near Market Road",
+    "postalCode": "134109",
+    "coordinates": "POINT(76.849 30.6942)"
+  },
+  {
+    "id": 35,
+    "country": "India",
+    "city": "Karnal",
+    "state": "Haryana",
+    "address": "Sco 9, Urban Estate, Sector 12",
+    "postalCode": "132001",
+    "coordinates": "POINT(76.9905 29.6857)"
+  },
+  {
+    "id": 36,
+    "country": "India",
+    "city": "Lucknow",
+    "state": "Uttar Pradesh",
+    "address": "Vibhuti Khand, Gomti Nagar",
+    "postalCode": "226010",
+    "coordinates": "POINT(81.0052 26.868)"
+  },
+  {
+    "id": 37,
+    "country": "India",
+    "city": "Ghaziabad",
+    "state": "Uttar Pradesh",
+    "address": "Vaibhav Khand, Near Shipra Mall, Indirapuram",
+    "postalCode": "201014",
+    "coordinates": "POINT(77.369 28.641)"
+  },
+  {
+    "id": 38,
+    "country": "India",
+    "city": "Agra",
+    "state": "Uttar Pradesh",
+    "address": "Shilpgram Road, Tajganj",
+    "postalCode": "282001",
+    "coordinates": "POINT(78.055 27.163)"
+  },
+  {
+    "id": 39,
+    "country": "India",
+    "city": "Varanasi",
+    "state": "Uttar Pradesh",
+    "address": "B-12, Mahmoorganj Road, Sigra",
+    "postalCode": "221010",
+    "coordinates": "POINT(82.987 25.31)"
+  },
+  {
+    "id": 40,
+    "country": "India",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "address": "Mindspace Circle Road, Madhapur",
+    "postalCode": "500081",
+    "coordinates": "POINT(78.3816 17.4483)"
+  },
+  {
+    "id": 41,
+    "country": "India",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "address": "ISB Road, Nanakramguda, Gachibowli",
+    "postalCode": "500032",
+    "coordinates": "POINT(78.3489 17.424)"
+  },
+  {
+    "id": 42,
+    "country": "India",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "address": "Road No. 12, Banjara Hills",
+    "postalCode": "500034",
+    "coordinates": "POINT(78.442 17.4126)"
+  },
+  {
+    "id": 43,
+    "country": "India",
+    "city": "Warangal",
+    "state": "Telangana",
+    "address": "Subedari Road, Hanamkonda",
+    "postalCode": "506001",
+    "coordinates": "POINT(79.56 18.0005)"
+  },
+  {
+    "id": 44,
+    "country": "India",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "address": "3rd Avenue, Anna Nagar East",
+    "postalCode": "600102",
+    "coordinates": "POINT(80.219 13.085)"
+  },
+  {
+    "id": 45,
+    "country": "India",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "address": "100 Feet Bypass Road, Velachery",
+    "postalCode": "600042",
+    "coordinates": "POINT(80.2206 12.978)"
+  },
+  {
+    "id": 46,
+    "country": "India",
+    "city": "Coimbatore",
+    "state": "Tamil Nadu",
+    "address": "Diwan Bahadur Road, RS Puram",
+    "postalCode": "641002",
+    "coordinates": "POINT(76.9492 11.0085)"
+  },
+  {
+    "id": 47,
+    "country": "India",
+    "city": "Madurai",
+    "state": "Tamil Nadu",
+    "address": "80 Feet Road, KK Nagar",
+    "postalCode": "625020",
+    "coordinates": "POINT(78.146 9.93)"
+  },
+  {
+    "id": 48,
+    "country": "India",
+    "city": "Kolkata",
+    "state": "West Bengal",
+    "address": "Action Area II, Major Arterial Road, New Town",
+    "postalCode": "700161",
+    "coordinates": "POINT(88.474 22.596)"
+  },
+  {
+    "id": 49,
+    "country": "India",
+    "city": "Kolkata",
+    "state": "West Bengal",
+    "address": "Gariahat Road, Ballygunge Place",
+    "postalCode": "700019",
+    "coordinates": "POINT(88.366 22.521)"
+  },
+  {
+    "id": 50,
+    "country": "India",
+    "city": "Siliguri",
+    "state": "West Bengal",
+    "address": "2.5 Mile, Sevoke Road, Near Vega Circle",
+    "postalCode": "734001",
+    "coordinates": "POINT(88.431 26.732)"
+  },
+  {
+    "id": 51,
+    "country": "India",
+    "city": "Durgapur",
+    "state": "West Bengal",
+    "address": "Ambedkar Sarani, City Centre",
+    "postalCode": "713216",
+    "coordinates": "POINT(87.295 23.541)"
+  },
+  {
+    "id": 52,
+    "country": "India",
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "address": "Corporate Road, Prahlad Nagar",
+    "postalCode": "380015",
+    "coordinates": "POINT(72.506 23.012)"
+  },
+  {
+    "id": 53,
+    "country": "India",
+    "city": "Surat",
+    "state": "Gujarat",
+    "address": "VIP Road, Vesu",
+    "postalCode": "395007",
+    "coordinates": "POINT(72.771 21.141)"
+  },
+  {
+    "id": 54,
+    "country": "India",
+    "city": "Vadodara",
+    "state": "Gujarat",
+    "address": "RC Dutt Road, Alkapuri",
+    "postalCode": "390007",
+    "coordinates": "POINT(73.172 22.311)"
+  },
+  {
+    "id": 55,
+    "country": "India",
+    "city": "Rajkot",
+    "state": "Gujarat",
+    "address": "Near Crystal Mall, Kalawad Road",
+    "postalCode": "360005",
+    "coordinates": "POINT(70.774 22.285)"
+  },
+  {
+    "id": 56,
+    "country": "India",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "address": "Amrapali Marg, Vaishali Nagar",
+    "postalCode": "302021",
+    "coordinates": "POINT(75.743 26.911)"
+  },
+  {
+    "id": 57,
+    "country": "India",
+    "city": "Udaipur",
+    "state": "Rajasthan",
+    "address": "New Fatehpura, Near Sukhadia Circle",
+    "postalCode": "313001",
+    "coordinates": "POINT(73.694 24.599)"
+  },
+  {
+    "id": 58,
+    "country": "India",
+    "city": "Jodhpur",
+    "state": "Rajasthan",
+    "address": "Residency Road, Ratanada",
+    "postalCode": "342011",
+    "coordinates": "POINT(73.038 26.275)"
+  },
+  {
+    "id": 59,
+    "country": "India",
+    "city": "Kota",
+    "state": "Rajasthan",
+    "address": "Sector A, Near Commerce College, Talwandi",
+    "postalCode": "324005",
+    "coordinates": "POINT(75.845 25.146)"
+  },
+  {
+    "id": 60,
+    "country": "India",
+    "city": "Kochi",
+    "state": "Kerala",
+    "address": "Seaport Airport Road, Kakkanad",
+    "postalCode": "682030",
+    "coordinates": "POINT(76.351 10.0159)"
+  },
+  {
+    "id": 61,
+    "country": "India",
+    "city": "Thiruvananthapuram",
+    "state": "Kerala",
+    "address": "Technopark Phase 1 Road, Kazhakkoottam",
+    "postalCode": "695582",
+    "coordinates": "POINT(76.876 8.562)"
+  },
+  {
+    "id": 62,
+    "country": "India",
+    "city": "Kozhikode",
+    "state": "Kerala",
+    "address": "East Nadakkavu Main Road",
+    "postalCode": "673011",
+    "coordinates": "POINT(75.778 11.272)"
+  },
+  {
+    "id": 63,
+    "country": "India",
+    "city": "Thrissur",
+    "state": "Kerala",
+    "address": "Shornur Road, Punkunnam",
+    "postalCode": "680002",
+    "coordinates": "POINT(76.208 10.538)"
+  },
+  {
+    "id": 64,
+    "country": "India",
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "address": "E-4, 10 No. Market Road, Arera Colony",
+    "postalCode": "462016",
+    "coordinates": "POINT(77.434 23.214)"
+  },
+  {
+    "id": 65,
+    "country": "India",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "address": "Old Palasia, Near AB Road",
+    "postalCode": "452001",
+    "coordinates": "POINT(75.886 22.724)"
+  },
+  {
+    "id": 66,
+    "country": "India",
+    "city": "Jabalpur",
+    "state": "Madhya Pradesh",
+    "address": "South Civil Lines, Near High Court",
+    "postalCode": "482001",
+    "coordinates": "POINT(79.949 23.164)"
+  },
+  {
+    "id": 67,
+    "country": "India",
+    "city": "Gwalior",
+    "state": "Madhya Pradesh",
+    "address": "Patel Nagar, City Centre",
+    "postalCode": "474011",
+    "coordinates": "POINT(78.199 26.208)"
+  },
+  {
+    "id": 68,
+    "country": "India",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": "Bridge Market Lane, Sector 17C",
+    "postalCode": "160017",
+    "coordinates": "POINT(76.783 30.741)"
+  },
+  {
+    "id": 69,
+    "country": "India",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": "House 412, Sector 35A",
+    "postalCode": "160022",
+    "coordinates": "POINT(76.762 30.722)"
+  },
+  {
+    "id": 70,
+    "country": "India",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": "House 128, Sector 8B, Near Sukhna Approach",
+    "postalCode": "160009",
+    "coordinates": "POINT(76.801 30.743)"
+  },
+  {
+    "id": 71,
+    "country": "India",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": "Flat 304, Progressive Enclave, Sector 44B",
+    "postalCode": "160047",
+    "coordinates": "POINT(76.754 30.71)"
+  },
+  {
+    "id": 72,
+    "country": "India",
+    "city": "Porvorim",
+    "state": "Goa",
+    "address": "Alto Porvorim, Near Mall de Goa",
+    "postalCode": "403521",
+    "coordinates": "POINT(73.829 15.533)"
+  },
+  {
+    "id": 73,
+    "country": "India",
+    "city": "Margao",
+    "state": "Goa",
+    "address": "Fatorda Stadium Road, Margao",
+    "postalCode": "403602",
+    "coordinates": "POINT(73.961 15.291)"
+  },
+  {
+    "id": 74,
+    "country": "India",
+    "city": "Mapusa",
+    "state": "Goa",
+    "address": "Assagao Village Road, Near Mapusa",
+    "postalCode": "403507",
+    "coordinates": "POINT(73.778 15.595)"
+  },
+  {
+    "id": 75,
+    "country": "India",
+    "city": "Vasco da Gama",
+    "state": "Goa",
+    "address": "Chicalim Plateau, Near Dabolim Road",
+    "postalCode": "403711",
+    "coordinates": "POINT(73.841 15.402)"
+  },
+  {
+    "id": 76,
+    "country": "India",
+    "city": "Assagao",
+    "state": "Goa",
+    "address": "Lane 4, Banyan Grove Estate, Assagao",
+    "postalCode": "403507",
+    "coordinates": "POINT(73.7676 15.5919)"
+  },
+  {
+    "id": 77,
+    "country": "India",
+    "city": "Lonavala",
+    "state": "Maharashtra",
+    "address": "Plot 12, Pine Ridge Meadow, Tungarli",
+    "postalCode": "410401",
+    "coordinates": "POINT(73.4062 18.7546)"
+  },
+  {
+    "id": 78,
+    "country": "India",
+    "city": "Munnar",
+    "state": "Kerala",
+    "address": "No. 9, Tea Garden Lane, Pallivasal",
+    "postalCode": "685612",
+    "coordinates": "POINT(77.0595 10.0889)"
+  },
+  {
+    "id": 79,
+    "country": "India",
+    "city": "Chikkaballapur",
+    "state": "Karnataka",
+    "address": "Survey 28, Nandi Foothills Retreat, Muddenahalli",
+    "postalCode": "562101",
+    "coordinates": "POINT(77.7279 13.4355)"
+  },
+  {
+    "id": 80,
+    "country": "India",
+    "city": "Udaipur",
+    "state": "Rajasthan",
+    "address": "Courtyard 6, Aravalli Orchard Path, Badgaon",
+    "postalCode": "313001",
+    "coordinates": "POINT(73.7125 24.5854)"
   }
 ]

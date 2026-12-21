@@ -2,175 +2,593 @@
   {
     "id": 1,
     "cognitoId": "817b3540-a061-707b-742a-a28391181149",
-    "name": "Carol White",
-    "email": "carol.white@example.com",
-    "phoneNumber": "+1 (555) 555-6666",
+    "name": "Anjali Panda",
+    "email": "anjali.panda@example.in",
+    "phoneNumber": "+91 94371 22001",
     "properties": {
-      "connect": [{ "id": 5 }, { "id": 6 }]
+      "connect": [
+        {
+          "id": 1
+        },
+        {
+          "id": 3
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 3
+        },
+        {
+          "id": 5
+        }
+      ]
     }
   },
   {
     "id": 2,
-    "cognitoId": "us-east-2:87654321-90ab-cdef-1234-567890abcdef",
-    "name": "Bob Green",
-    "email": "bob.green@example.com",
-    "phoneNumber": "+1 (555) 333-4444",
+    "cognitoId": "ap-south-1:87654321-90ab-cdef-1234-567890abcdef",
+    "name": "Rohan Swain",
+    "email": "rohan.swain@example.in",
+    "phoneNumber": "+91 98611 33002",
     "favorites": {
-      "connect": [{ "id": 2 }]
+      "connect": [
+        {
+          "id": 1
+        },
+        {
+          "id": 12
+        }
+      ]
+    },
+    "properties": {
+      "connect": [
+        {
+          "id": 76
+        }
+      ]
     }
   },
   {
     "id": 3,
-    "cognitoId": "us-east-2:98765432-90ab-cdef-1234-567890abcdef",
-    "name": "Alice Brown",
-    "email": "alice.brown@example.com",
-    "phoneNumber": "+1 (555) 111-2222",
+    "cognitoId": "ap-south-1:98765432-90ab-cdef-1234-567890abcdef",
+    "name": "Divya Verma",
+    "email": "divya.verma@example.in",
+    "phoneNumber": "+91 98112 44003",
     "properties": {
-      "connect": []
+      "connect": [
+        {
+          "id": 7
+        },
+        {
+          "id": 78
+        }
+      ]
     },
     "favorites": {
-      "connect": []
+      "connect": [
+        {
+          "id": 8
+        }
+      ]
     }
   },
   {
     "id": 4,
-    "cognitoId": "us-east-2:65432109-90ab-cdef-1234-567890abcdef",
-    "name": "David Lee",
-    "email": "david.lee@example.com",
-    "phoneNumber": "+1 (555) 777-8888",
+    "cognitoId": "ap-south-1:65432109-90ab-cdef-1234-567890abcdef",
+    "name": "Siddharth Rao",
+    "email": "siddharth.rao@example.in",
+    "phoneNumber": "+91 98451 55004",
     "properties": {
-      "connect": [{ "id": 4 }]
+      "connect": [
+        {
+          "id": 3
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 4 }, { "id": 5 }]
+      "connect": [
+        {
+          "id": 4
+        },
+        {
+          "id": 10
+        }
+      ]
     }
   },
   {
     "id": 5,
-    "cognitoId": "us-east-2:54321098-90ab-cdef-1234-567890abcdef",
-    "name": "Emma Taylor",
-    "email": "emma.taylor@example.com",
-    "phoneNumber": "+1 (555) 999-0000",
+    "cognitoId": "ap-south-1:54321098-90ab-cdef-1234-567890abcdef",
+    "name": "Neha Iyer",
+    "email": "neha.iyer@example.in",
+    "phoneNumber": "+91 98202 66005",
     "properties": {
-      "connect": [{ "id": 2 }, { "id": 9 }]
+      "connect": [
+        {
+          "id": 5
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 1 }, { "id": 5 }, { "id": 6 }]
+      "connect": [
+        {
+          "id": 6
+        },
+        {
+          "id": 18
+        }
+      ]
     }
   },
   {
     "id": 6,
-    "cognitoId": "us-east-2:43210987-90ab-cdef-1234-567890abcdef",
-    "name": "Frank Wilson",
-    "email": "frank.wilson@example.com",
-    "phoneNumber": "+1 (555) 222-3333",
+    "cognitoId": "ap-south-1:43210987-90ab-cdef-1234-567890abcdef",
+    "name": "Aman Gupta",
+    "email": "aman.gupta@example.in",
+    "phoneNumber": "+91 98113 77006",
     "properties": {
-      "connect": [{ "id": 10 }]
+      "connect": [
+        {
+          "id": 8
+        }
+      ]
     }
   },
   {
     "id": 7,
-    "cognitoId": "us-east-2:32109876-90ab-cdef-1234-567890abcdef",
-    "name": "Grace Miller",
-    "email": "grace.miller@example.com",
-    "phoneNumber": "+1 (555) 444-5555",
+    "cognitoId": "ap-south-1:32109876-90ab-cdef-1234-567890abcdef",
+    "name": "Pooja Mishra",
+    "email": "pooja.mishra@example.in",
+    "phoneNumber": "+91 94372 88007",
     "properties": {
-      "connect": [{ "id": 6 }]
+      "connect": [
+        {
+          "id": 2
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 3 }, { "id": 7 }]
+      "connect": [
+        {
+          "id": 1
+        },
+        {
+          "id": 2
+        }
+      ]
     }
   },
   {
     "id": 8,
-    "cognitoId": "us-east-2:21098765-90ab-cdef-1234-567890abcdef",
-    "name": "Henry Wilson",
-    "email": "henry.wilson@example.com",
-    "phoneNumber": "+1 (555) 444-5555",
+    "cognitoId": "ap-south-1:21098765-90ab-cdef-1234-567890abcdef",
+    "name": "Kiran Joshi",
+    "email": "kiran.joshi@example.in",
+    "phoneNumber": "+91 97650 99008",
     "properties": {
-      "connect": [{ "id": 3 }]
+      "connect": [
+        {
+          "id": 6
+        }
+      ]
     }
   },
   {
     "id": 9,
-    "cognitoId": "us-east-2:10987654-90ab-cdef-1234-567890abcdef",
-    "name": "Isabella Garcia",
-    "email": "isabella.garcia@example.com",
-    "phoneNumber": "+1 (555) 666-7777",
+    "cognitoId": "ap-south-1:10987654-90ab-cdef-1234-567890abcdef",
+    "name": "Harshitha Reddy",
+    "email": "harshitha.r@example.in",
+    "phoneNumber": "+91 97015 11009",
     "properties": {
-      "connect": [{ "id": 7 }, { "id": 8 }]
+      "connect": [
+        {
+          "id": 10
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 7 }, { "id": 9 }]
+      "connect": [
+        {
+          "id": 10
+        },
+        {
+          "id": 11
+        }
+      ]
     }
   },
   {
     "id": 10,
-    "cognitoId": "us-east-2:09876543-90ab-cdef-1234-567890abcdef",
-    "name": "Jack Thompson",
-    "email": "jack.thompson@example.com",
-    "phoneNumber": "+1 (555) 888-9999",
+    "cognitoId": "ap-south-1:09876543-90ab-cdef-1234-567890abcdef",
+    "name": "Arvind Krishnan",
+    "email": "arvind.k@example.in",
+    "phoneNumber": "+91 98401 22010",
     "properties": {
-      "connect": [{ "id": 10 }]
+      "connect": [
+        {
+          "id": 11
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 2 }, { "id": 10 }]
+      "connect": [
+        {
+          "id": 3
+        },
+        {
+          "id": 15
+        }
+      ]
     }
   },
   {
     "id": 11,
-    "cognitoId": "us-east-2:a9876543-90ab-cdef-1234-567890abcdef",
-    "name": "Karen Martinez",
-    "email": "karen.martinez@example.com",
-    "phoneNumber": "+1 (555) 123-4567",
+    "cognitoId": "ap-south-1:a9876543-90ab-cdef-1234-567890abcdef",
+    "name": "Ritu Banerjee",
+    "email": "ritu.banerjee@example.in",
+    "phoneNumber": "+91 98302 33011",
     "properties": {
-      "connect": [{ "id": 2 }]
+      "connect": [
+        {
+          "id": 12
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 1 }, { "id": 4 }, { "id": 7 }]
+      "connect": [
+        {
+          "id": 1
+        },
+        {
+          "id": 12
+        }
+      ]
     }
   },
   {
     "id": 12,
-    "cognitoId": "us-east-2:b9876543-90ab-cdef-1234-567890abcdef",
-    "name": "Liam Johnson",
-    "email": "liam.johnson@example.com",
-    "phoneNumber": "+1 (555) 987-6543",
+    "cognitoId": "ap-south-1:b9876543-90ab-cdef-1234-567890abcdef",
+    "name": "Nikhil Jain",
+    "email": "nikhil.jain@example.in",
+    "phoneNumber": "+91 98260 44012",
+    "properties": {
+      "connect": [
+        {
+          "id": 16
+        }
+      ]
+    },
     "favorites": {
-      "connect": [{ "id": 3 }, { "id": 6 }, { "id": 9 }]
+      "connect": [
+        {
+          "id": 13
+        },
+        {
+          "id": 14
+        }
+      ]
     }
   },
   {
     "id": 13,
-    "cognitoId": "us-east-2:c9876543-90ab-cdef-1234-567890abcdef",
-    "name": "Mia Rodriguez",
-    "email": "mia.rodriguez@example.com",
-    "phoneNumber": "+1 (555) 246-8135",
+    "cognitoId": "ap-south-1:c9876543-90ab-cdef-1234-567890abcdef",
+    "name": "Shreya Menon",
+    "email": "shreya.menon@example.in",
+    "phoneNumber": "+91 98452 55013",
     "properties": {
-      "connect": [{ "id": 4 }]
+      "connect": [
+        {
+          "id": 15
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 3
+        },
+        {
+          "id": 18
+        }
+      ]
     }
   },
   {
     "id": 14,
-    "cognitoId": "us-east-2:d9876543-90ab-cdef-1234-567890abcdef",
-    "name": "Noah Kim",
-    "email": "noah.kim@example.com",
-    "phoneNumber": "+1 (555) 369-2580",
+    "cognitoId": "ap-south-1:d9876543-90ab-cdef-1234-567890abcdef",
+    "name": "Raghav Kapoor",
+    "email": "raghav.kapoor@example.in",
+    "phoneNumber": "+91 98140 66014",
+    "properties": {
+      "connect": [
+        {
+          "id": 17
+        }
+      ]
+    },
     "favorites": {
-      "connect": [{ "id": 1 }, { "id": 10 }]
+      "connect": [
+        {
+          "id": 7
+        },
+        {
+          "id": 14
+        }
+      ]
     }
   },
   {
     "id": 15,
-    "cognitoId": "us-east-2:e9876543-90ab-cdef-1234-567890abcdef",
-    "name": "Olivia Chen",
-    "email": "olivia.chen@example.com",
-    "phoneNumber": "+1 (555) 159-7531",
+    "cognitoId": "ap-south-1:e9876543-90ab-cdef-1234-567890abcdef",
+    "name": "Kavya Shetty",
+    "email": "kavya.shetty@example.in",
+    "phoneNumber": "+91 98203 77015",
     "properties": {
-      "connect": [{ "id": 5 }]
+      "connect": [
+        {
+          "id": 18
+        }
+      ]
     },
     "favorites": {
-      "connect": [{ "id": 4 }, { "id": 7 }, { "id": 9 }]
+      "connect": [
+        {
+          "id": 5
+        },
+        {
+          "id": 6
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "cognitoId": "ap-south-1:11111111-90ab-cdef-1234-567890abcdef",
+    "name": "Satyajit Nayak",
+    "email": "satyajit.nayak@example.in",
+    "phoneNumber": "+91 94374 11016",
+    "properties": {
+      "connect": [
+        {
+          "id": 19
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 20
+        },
+        {
+          "id": 21
+        },
+        {
+          "id": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "cognitoId": "ap-south-1:22222222-90ab-cdef-1234-567890abcdef",
+    "name": "Lipsa Sahoo",
+    "email": "lipsa.sahoo@example.in",
+    "phoneNumber": "+91 98612 22017",
+    "properties": {
+      "connect": [
+        {
+          "id": 20
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 19
+        },
+        {
+          "id": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "cognitoId": "ap-south-1:33333333-90ab-cdef-1234-567890abcdef",
+    "name": "Aishwarya Rao",
+    "email": "aishwarya.rao@example.in",
+    "phoneNumber": "+91 98453 33018",
+    "properties": {
+      "connect": [
+        {
+          "id": 22
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 23
+        },
+        {
+          "id": 3
+        },
+        {
+          "id": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "cognitoId": "ap-south-1:44444444-90ab-cdef-1234-567890abcdef",
+    "name": "Pranav Kulkarni",
+    "email": "pranav.k@example.in",
+    "phoneNumber": "+91 98204 44019",
+    "properties": {
+      "connect": [
+        {
+          "id": 25
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 5
+        },
+        {
+          "id": 26
+        }
+      ]
+    }
+  },
+  {
+    "id": 20,
+    "cognitoId": "ap-south-1:55555555-90ab-cdef-1234-567890abcdef",
+    "name": "Ritika Tiwari",
+    "email": "ritika.tiwari@example.in",
+    "phoneNumber": "+91 98261 55020",
+    "properties": {
+      "connect": [
+        {
+          "id": 64
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 16
+        },
+        {
+          "id": 65
+        }
+      ]
+    }
+  },
+  {
+    "id": 21,
+    "cognitoId": "ap-south-1:66666666-90ab-cdef-1234-567890abcdef",
+    "name": "Vivek Srivastava",
+    "email": "vivek.s@example.in",
+    "phoneNumber": "+91 99190 66021",
+    "properties": {
+      "connect": [
+        {
+          "id": 36
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 9
+        },
+        {
+          "id": 37
+        }
+      ]
+    }
+  },
+  {
+    "id": 22,
+    "cognitoId": "ap-south-1:77777777-90ab-cdef-1234-567890abcdef",
+    "name": "Varun Reddy",
+    "email": "varun.reddy@example.in",
+    "phoneNumber": "+91 97016 77022",
+    "properties": {
+      "connect": [
+        {
+          "id": 40
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 10
+        },
+        {
+          "id": 41
+        },
+        {
+          "id": 42
+        }
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "cognitoId": "ap-south-1:88888888-90ab-cdef-1234-567890abcdef",
+    "name": "Tanvi Rathore",
+    "email": "tanvi.rathore@example.in",
+    "phoneNumber": "+91 98290 88023",
+    "properties": {
+      "connect": [
+        {
+          "id": 57
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 14
+        },
+        {
+          "id": 56
+        }
+      ]
+    }
+  },
+  {
+    "id": 24,
+    "cognitoId": "ap-south-1:99999999-90ab-cdef-1234-567890abcdef",
+    "name": "Akhil Menon",
+    "email": "akhil.menon@example.in",
+    "phoneNumber": "+91 98470 99024",
+    "properties": {
+      "connect": [
+        {
+          "id": 61
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 15
+        },
+        {
+          "id": 60
+        }
+      ]
+    }
+  },
+  {
+    "id": 25,
+    "cognitoId": "ap-south-1:10101010-90ab-cdef-1234-567890abcdef",
+    "name": "Sanya Dsouza",
+    "email": "sanya.dsouza@example.in",
+    "phoneNumber": "+91 98220 10025",
+    "properties": {
+      "connect": [
+        {
+          "id": 74
+        }
+      ]
+    },
+    "favorites": {
+      "connect": [
+        {
+          "id": 18
+        },
+        {
+          "id": 72
+        }
+      ]
     }
   }
 ]

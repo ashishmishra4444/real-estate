@@ -7,11 +7,12 @@ import { S3Client } from "@aws-sdk/client-s3";
 
 const prisma = new PrismaClient();
 
-const RADIUS_IN_KM = 1000;
+const RADIUS_IN_KM = 50;
 
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION,
-});
+const getS3Client = () =>
+  new S3Client({
+    region: process.env.AWS_REGION,
+  });
 
 export const getProperties = async (
   req: Request,
@@ -31,9 +32,13 @@ export const getProperties = async (
       availableFrom,
       latitude,
       longitude,
+      bbox,
+      state,
+      country,
     } = req.query;
 
     let whereConditions: Prisma.Sql[] = [];
+    let orderByClause: Prisma.Sql = Prisma.sql`ORDER BY p.id ASC`;
 
     if (favoriteIds) {
       const favoriteIdsArray = (favoriteIds as string).split(",").map(Number);
@@ -111,18 +116,32 @@ export const getProperties = async (
       }
     }
 
-    if (latitude && longitude) {
+    if (state && typeof state === "string") {
+      whereConditions.push(Prisma.sql`LOWER(l.state) = LOWER(${state.trim()})`);
+    } else if (country && typeof country === "string") {
+      whereConditions.push(
+        Prisma.sql`LOWER(l.country) = LOWER(${country.trim()})`,
+      );
+    } else if (bbox && typeof bbox === "string") {
+      const parts = bbox.split(",").map(Number);
+      if (parts.length === 4 && parts.every(Number.isFinite)) {
+        const [minLng, minLat, maxLng, maxLat] = parts;
+        whereConditions.push(
+          Prisma.sql`l.coordinates::geometry && ST_MakeEnvelope(${minLng}, ${minLat}, ${maxLng}, ${maxLat}, 4326)`,
+        );
+      }
+    } else if (latitude && longitude) {
       const lat = Number.parseFloat(latitude as string);
       const lng = Number.parseFloat(longitude as string);
-      const degrees = RADIUS_IN_KM / 111; //Converts kilometers to degrees
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        const searchPoint = Prisma.sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+        const radiusMeters = RADIUS_IN_KM * 1000;
 
-      whereConditions.push(
-        Prisma.sql`ST_DWithin(
-                l.coordinates::geometry,
-                ST_SetSRID(ST_MakePoint(${lng},${lat}),4326),
-                ${degrees}
-            )`,
-      );
+        whereConditions.push(
+          Prisma.sql`ST_DWithin(l.coordinates, ${searchPoint}, ${radiusMeters})`,
+        );
+        orderByClause = Prisma.sql`ORDER BY ST_Distance(l.coordinates, ${searchPoint}) ASC`;
+      }
     }
 
     const completeQuery = Prisma.sql`
@@ -147,6 +166,7 @@ export const getProperties = async (
             ? Prisma.sql`WHERE ${Prisma.join(whereConditions, " AND ")}`
             : Prisma.empty
         }
+        ${orderByClause}
     `;
 
     const properties = await prisma.$queryRaw(completeQuery);
@@ -169,6 +189,13 @@ export const getProperty = async (
       where: { id: Number(id) },
       include: {
         location: true,
+        manager: {
+          select: {
+            name: true,
+            email: true,
+            phoneNumber: true,
+          },
+        },
       },
     });
 
@@ -237,61 +264,95 @@ export const createProperty = async (
       !Number.isInteger(beds) ||
       beds < 0 ||
       beds > 10 ||
-      !Number.isFinite(baths) ||
-      baths < 0.5 ||
+      !Number.isInteger(baths) ||
+      baths < 1 ||
       baths > 10 ||
       !Number.isInteger(squareFeet) ||
       squareFeet < 1
     ) {
       res.status(400).json({
         message:
-          "Invalid property details: rent and square feet must be positive, deposits/fees cannot be negative, beds must be 0-10, and baths must be 0.5-10.",
+          "Invalid property details: rent and square feet must be positive, deposits/fees cannot be negative, beds must be 0-10, and baths must be whole numbers from 1-10.",
       });
       return;
     }
 
-    const photoUrls = await Promise.all(
-      files.map(async (file) => {
-        const uploadParams = {
-          Bucket: process.env.S3_BUCKET_NAME!,
-          Key: `properties/${Date.now()}-${file.originalname}`,
-          Body: file.buffer,
-          ContentType: file.mimetype,
-        };
-
-        const uploadResult = await new Upload({
-          client: s3Client,
-          params: uploadParams,
-        }).done();
-
-        return uploadResult.Location;
-      }),
+    const isS3Configured = Boolean(
+      process.env.S3_BUCKET_NAME && process.env.AWS_REGION,
     );
 
-    const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams(
-      {
-        street: address,
-        city,
-        country,
-        postalcode: postalCode,
-        format: "json",
-        limit: "1",
-      },
-    ).toString()}`;
+    const photoUrls =
+      isS3Configured && files?.length
+        ? await Promise.all(
+            files.map(async (file) => {
+              const uploadParams = {
+                Bucket: process.env.S3_BUCKET_NAME!,
+                Key: `properties/${Date.now()}-${file.originalname}`,
+                Body: file.buffer,
+                ContentType: file.mimetype,
+              };
 
-    const geocodingResponse = await axios.get(geocodingUrl, {
-      headers: {
-        "User-Agent": "RealEstateApp (justsomedummyemail@gmail.com)",
-      },
-    });
+              const uploadResult = await new Upload({
+                client: getS3Client(),
+                params: uploadParams,
+              }).done();
 
-    const [longitude, latitude] =
-      geocodingResponse.data[0]?.lon && geocodingResponse.data[0]?.lat
-        ? [
-            Number.parseFloat(geocodingResponse.data[0]?.lon),
-            Number.parseFloat(geocodingResponse.data[0]?.lat),
-          ]
-        : [0, 0];
+              return uploadResult.Location || "/singlelisting-2.jpg";
+            }),
+          )
+        : ["/singlelisting-2.jpg"];
+
+    const geocodeAttempts: Array<Record<string, string>> = [
+      { street: address, city, state, country, postalcode: postalCode },
+      { q: [postalCode, state, country].filter(Boolean).join(", ") },
+      { city, state, country },
+    ]
+      .map((attempt) =>
+        Object.fromEntries(
+          Object.entries(attempt).filter(
+            (entry): entry is [string, string] =>
+              typeof entry[1] === "string" && entry[1].trim().length > 0
+          )
+        )
+      )
+      .filter((attempt) => Object.keys(attempt).length > 0);
+
+    let coordinates: [number, number] | null = null;
+    for (const attempt of geocodeAttempts) {
+      const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams(
+        {
+          ...attempt,
+          format: "json",
+          limit: "1",
+        },
+      ).toString()}`;
+
+      const geocodingResponse = await axios.get(geocodingUrl, {
+        headers: {
+          "User-Agent": "RentoraApp/1.0 (contact@rentora.local)",
+        },
+      });
+
+      const match = geocodingResponse.data?.[0];
+      if (match?.lon && match?.lat) {
+        const parsedLon = Number.parseFloat(match.lon);
+        const parsedLat = Number.parseFloat(match.lat);
+        if (Number.isFinite(parsedLon) && Number.isFinite(parsedLat)) {
+          coordinates = [parsedLon, parsedLat];
+          break;
+        }
+      }
+    }
+
+    if (!coordinates) {
+      res.status(400).json({
+        message:
+          "Could not locate this address on the map. Please verify the city, state, postal code, and country.",
+      });
+      return;
+    }
+
+    const [longitude, latitude] = coordinates;
 
     // create location
     const [location] = await prisma.$queryRaw<Location[]>`
@@ -300,6 +361,21 @@ export const createProperty = async (
       RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
     `;
 
+    const parsedAmenities =
+      typeof propertyData.amenities === "string"
+        ? propertyData.amenities
+            .split(",")
+            .map((item: string) => item.trim())
+            .filter(Boolean)
+        : [];
+    const amenitiesSet = new Set<string>(parsedAmenities);
+    const isPetsAllowed =
+      propertyData.isPetsAllowed === "true" || amenitiesSet.has("PetsAllowed");
+    const isParkingIncluded =
+      propertyData.isParkingIncluded === "true" || amenitiesSet.has("Parking");
+    if (isPetsAllowed) amenitiesSet.add("PetsAllowed");
+    if (isParkingIncluded) amenitiesSet.add("Parking");
+
     // create property
     const newProperty = await prisma.property.create({
       data: {
@@ -307,13 +383,7 @@ export const createProperty = async (
         photoUrls,
         locationId: location.id,
         managerCognitoId,
-        amenities:
-          typeof propertyData.amenities === "string"
-            ? propertyData.amenities
-                .split(",")
-                .map((item: string) => item.trim())
-                .filter(Boolean)
-            : [],
+        amenities: Array.from(amenitiesSet),
         highlights:
           typeof propertyData.highlights === "string"
             ? propertyData.highlights
@@ -321,8 +391,8 @@ export const createProperty = async (
                 .map((item: string) => item.trim())
                 .filter(Boolean)
             : [],
-        isPetsAllowed: propertyData.isPetsAllowed === "true",
-        isParkingIncluded: propertyData.isParkingIncluded === "true",
+        isPetsAllowed,
+        isParkingIncluded,
         pricePerMonth,
         securityDeposit,
         applicationFee,

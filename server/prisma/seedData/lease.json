@@ -1,137 +1,245 @@
 [
   {
     "id": 1,
-    "startDate": "2023-07-01T00:00:00Z",
-    "endDate": "2024-06-30T00:00:00Z",
-    "rent": 1500.0,
-    "deposit": 1500.0,
+    "startDate": "2026-07-01T00:00:00Z",
+    "endDate": "2027-06-30T00:00:00Z",
+    "rent": 22000,
+    "deposit": 44000,
     "propertyId": 1,
-    "tenantCognitoId": "us-east-2:98765432-90ab-cdef-1234-567890abcdef"
-  },
-  {
-    "id": 2,
-    "startDate": "2023-08-01T00:00:00Z",
-    "endDate": "2024-07-31T00:00:00Z",
-    "rent": 1800.0,
-    "deposit": 1800.0,
-    "propertyId": 2,
-    "tenantCognitoId": "us-east-2:87654321-90ab-cdef-1234-567890abcdef"
-  },
-  {
-    "id": 3,
-    "startDate": "2023-09-01T00:00:00Z",
-    "endDate": "2024-08-31T00:00:00Z",
-    "rent": 2200.0,
-    "deposit": 2200.0,
-    "propertyId": 3,
     "tenantCognitoId": "817b3540-a061-707b-742a-a28391181149"
   },
   {
+    "id": 2,
+    "startDate": "2026-08-01T00:00:00Z",
+    "endDate": "2027-07-31T00:00:00Z",
+    "rent": 19500,
+    "deposit": 39000,
+    "propertyId": 2,
+    "tenantCognitoId": "ap-south-1:32109876-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 3,
+    "startDate": "2026-09-01T00:00:00Z",
+    "endDate": "2027-08-31T00:00:00Z",
+    "rent": 48000,
+    "deposit": 144000,
+    "propertyId": 3,
+    "tenantCognitoId": "ap-south-1:65432109-90ab-cdef-1234-567890abcdef"
+  },
+  {
     "id": 4,
-    "startDate": "2023-07-15T00:00:00Z",
-    "endDate": "2024-07-14T00:00:00Z",
-    "rent": 1700.0,
-    "deposit": 1700.0,
+    "startDate": "2026-07-15T00:00:00Z",
+    "endDate": "2027-07-14T00:00:00Z",
+    "rent": 42000,
+    "deposit": 126000,
     "propertyId": 4,
-    "tenantCognitoId": "us-east-2:65432109-90ab-cdef-1234-567890abcdef"
+    "tenantCognitoId": "ap-south-1:87654321-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 5,
-    "startDate": "2023-08-15T00:00:00Z",
-    "endDate": "2024-08-14T00:00:00Z",
-    "rent": 2000.0,
-    "deposit": 2000.0,
+    "startDate": "2026-08-15T00:00:00Z",
+    "endDate": "2027-08-14T00:00:00Z",
+    "rent": 115000,
+    "deposit": 345000,
     "propertyId": 5,
-    "tenantCognitoId": "us-east-2:54321098-90ab-cdef-1234-567890abcdef"
+    "tenantCognitoId": "ap-south-1:54321098-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 6,
-    "startDate": "2023-09-15T00:00:00Z",
-    "endDate": "2024-09-14T00:00:00Z",
-    "rent": 2400.0,
-    "deposit": 2400.0,
+    "startDate": "2026-09-15T00:00:00Z",
+    "endDate": "2027-09-14T00:00:00Z",
+    "rent": 34000,
+    "deposit": 68000,
     "propertyId": 6,
-    "tenantCognitoId": "us-east-2:43210987-90ab-cdef-1234-567890abcdef"
+    "tenantCognitoId": "ap-south-1:21098765-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 7,
-    "startDate": "2023-10-01T00:00:00Z",
-    "endDate": "2024-09-30T00:00:00Z",
-    "rent": 2200.0,
-    "deposit": 2200.0,
-    "propertyId": 3,
-    "tenantCognitoId": "us-east-2:32109876-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-10-01T00:00:00Z",
+    "endDate": "2027-09-30T00:00:00Z",
+    "rent": 65000,
+    "deposit": 130000,
+    "propertyId": 7,
+    "tenantCognitoId": "ap-south-1:98765432-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 8,
-    "startDate": "2023-08-01T00:00:00Z",
-    "endDate": "2024-07-31T00:00:00Z",
-    "rent": 5000.0,
-    "deposit": 5000.0,
-    "propertyId": 5,
-    "tenantCognitoId": "us-east-2:21098765-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-08-01T00:00:00Z",
+    "endDate": "2027-07-31T00:00:00Z",
+    "rent": 58000,
+    "deposit": 116000,
+    "propertyId": 8,
+    "tenantCognitoId": "ap-south-1:43210987-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 9,
-    "startDate": "2023-11-01T00:00:00Z",
-    "endDate": "2024-10-31T00:00:00Z",
-    "rent": 3000.0,
-    "deposit": 3000.0,
-    "propertyId": 7,
-    "tenantCognitoId": "us-east-2:10987654-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-11-01T00:00:00Z",
+    "endDate": "2027-10-31T00:00:00Z",
+    "rent": 92000,
+    "deposit": 184000,
+    "propertyId": 10,
+    "tenantCognitoId": "ap-south-1:10987654-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 10,
-    "startDate": "2023-08-15T00:00:00Z",
-    "endDate": "2024-02-14T00:00:00Z",
-    "rent": 2000.0,
-    "deposit": 2000.0,
-    "propertyId": 2,
-    "tenantCognitoId": "us-east-2:09876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-08-15T00:00:00Z",
+    "endDate": "2027-08-14T00:00:00Z",
+    "rent": 28000,
+    "deposit": 84000,
+    "propertyId": 11,
+    "tenantCognitoId": "ap-south-1:09876543-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 11,
-    "startDate": "2023-09-01T00:00:00Z",
-    "endDate": "2024-08-31T00:00:00Z",
-    "rent": 1000.0,
-    "deposit": 1000.0,
-    "propertyId": 8,
-    "tenantCognitoId": "us-east-2:a9876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-09-01T00:00:00Z",
+    "endDate": "2027-08-31T00:00:00Z",
+    "rent": 15000,
+    "deposit": 30000,
+    "propertyId": 12,
+    "tenantCognitoId": "ap-south-1:a9876543-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 12,
-    "startDate": "2023-10-01T00:00:00Z",
-    "endDate": "2023-12-31T00:00:00Z",
-    "rent": 1800.0,
-    "deposit": 1800.0,
-    "propertyId": 9,
-    "tenantCognitoId": "us-east-2:b9876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-10-01T00:00:00Z",
+    "endDate": "2027-09-30T00:00:00Z",
+    "rent": 16000,
+    "deposit": 32000,
+    "propertyId": 16,
+    "tenantCognitoId": "ap-south-1:b9876543-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 13,
-    "startDate": "2023-09-15T00:00:00Z",
-    "endDate": "2024-03-14T00:00:00Z",
-    "rent": 900.0,
-    "deposit": 900.0,
-    "propertyId": 10,
-    "tenantCognitoId": "us-east-2:c9876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-09-15T00:00:00Z",
+    "endDate": "2027-09-14T00:00:00Z",
+    "rent": 18500,
+    "deposit": 55500,
+    "propertyId": 15,
+    "tenantCognitoId": "ap-south-1:c9876543-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 14,
-    "startDate": "2023-09-01T00:00:00Z",
-    "endDate": "2024-08-31T00:00:00Z",
-    "rent": 1500.0,
-    "deposit": 1500.0,
-    "propertyId": 1,
-    "tenantCognitoId": "us-east-2:d9876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-10-01T00:00:00Z",
+    "endDate": "2027-09-30T00:00:00Z",
+    "rent": 38000,
+    "deposit": 76000,
+    "propertyId": 17,
+    "tenantCognitoId": "ap-south-1:d9876543-90ab-cdef-1234-567890abcdef"
   },
   {
     "id": 15,
-    "startDate": "2023-10-01T00:00:00Z",
-    "endDate": "2024-09-30T00:00:00Z",
-    "rent": 2500.0,
-    "deposit": 2500.0,
-    "propertyId": 4,
-    "tenantCognitoId": "us-east-2:e9876543-90ab-cdef-1234-567890abcdef"
+    "startDate": "2026-10-15T00:00:00Z",
+    "endDate": "2027-10-14T00:00:00Z",
+    "rent": 55000,
+    "deposit": 110000,
+    "propertyId": 18,
+    "tenantCognitoId": "ap-south-1:e9876543-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 16,
+    "startDate": "2026-09-01T00:00:00Z",
+    "endDate": "2027-08-31T00:00:00Z",
+    "rent": 16500,
+    "deposit": 33000,
+    "propertyId": 19,
+    "tenantCognitoId": "ap-south-1:11111111-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 17,
+    "startDate": "2026-10-01T00:00:00Z",
+    "endDate": "2027-09-30T00:00:00Z",
+    "rent": 13500,
+    "deposit": 27000,
+    "propertyId": 20,
+    "tenantCognitoId": "ap-south-1:22222222-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 18,
+    "startDate": "2026-10-15T00:00:00Z",
+    "endDate": "2027-10-14T00:00:00Z",
+    "rent": 62000,
+    "deposit": 186000,
+    "propertyId": 22,
+    "tenantCognitoId": "ap-south-1:33333333-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 19,
+    "startDate": "2026-08-01T00:00:00Z",
+    "endDate": "2027-07-31T00:00:00Z",
+    "rent": 85000,
+    "deposit": 255000,
+    "propertyId": 25,
+    "tenantCognitoId": "ap-south-1:44444444-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 20,
+    "startDate": "2026-09-15T00:00:00Z",
+    "endDate": "2027-09-14T00:00:00Z",
+    "rent": 28000,
+    "deposit": 56000,
+    "propertyId": 64,
+    "tenantCognitoId": "ap-south-1:55555555-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 21,
+    "startDate": "2026-11-01T00:00:00Z",
+    "endDate": "2027-10-31T00:00:00Z",
+    "rent": 24000,
+    "deposit": 48000,
+    "propertyId": 36,
+    "tenantCognitoId": "ap-south-1:66666666-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 22,
+    "startDate": "2026-09-01T00:00:00Z",
+    "endDate": "2027-08-31T00:00:00Z",
+    "rent": 44000,
+    "deposit": 88000,
+    "propertyId": 40,
+    "tenantCognitoId": "ap-south-1:77777777-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 23,
+    "startDate": "2026-10-01T00:00:00Z",
+    "endDate": "2027-09-30T00:00:00Z",
+    "rent": 27000,
+    "deposit": 54000,
+    "propertyId": 57,
+    "tenantCognitoId": "ap-south-1:88888888-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 24,
+    "startDate": "2026-08-15T00:00:00Z",
+    "endDate": "2027-08-14T00:00:00Z",
+    "rent": 19000,
+    "deposit": 57000,
+    "propertyId": 61,
+    "tenantCognitoId": "ap-south-1:99999999-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 25,
+    "startDate": "2026-11-01T00:00:00Z",
+    "endDate": "2027-10-31T00:00:00Z",
+    "rent": 64000,
+    "deposit": 128000,
+    "propertyId": 74,
+    "tenantCognitoId": "ap-south-1:10101010-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 26,
+    "startDate": "2026-11-01T00:00:00Z",
+    "endDate": "2027-10-31T00:00:00Z",
+    "rent": 28000,
+    "deposit": 56000,
+    "propertyId": 76,
+    "tenantCognitoId": "ap-south-1:87654321-90ab-cdef-1234-567890abcdef"
+  },
+  {
+    "id": 27,
+    "startDate": "2026-11-15T00:00:00Z",
+    "endDate": "2027-11-14T00:00:00Z",
+    "rent": 20000,
+    "deposit": 40000,
+    "propertyId": 78,
+    "tenantCognitoId": "ap-south-1:98765432-90ab-cdef-1234-567890abcdef"
   }
 ]
