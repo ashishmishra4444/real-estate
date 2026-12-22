@@ -12,10 +12,6 @@ export const propertySchema = z.object({
     .number()
     .int("Security deposit must be a whole number")
     .min(0, "Security deposit cannot be negative"),
-  applicationFee: z.coerce
-    .number()
-    .int("Application fee must be a whole number")
-    .min(0, "Application fee cannot be negative"),
   isPetsAllowed: z.boolean(),
   isParkingIncluded: z.boolean(),
   photoUrls: z

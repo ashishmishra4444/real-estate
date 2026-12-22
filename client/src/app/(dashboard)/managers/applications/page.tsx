@@ -4,11 +4,13 @@ import ApplicationCard from "@/components/ApplicationCard";
 import Header from "@/components/Header";
 import Loading from "@/components/Loading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { downloadLeaseAgreementPdf } from "@/lib/pdf";
 import {
   useGetApplicationsQuery,
   useGetAuthUserQuery,
   useUpdateApplicationStatusMutation,
 } from "@/state/api";
+import { Application } from "@/types/prismaTypes";
 import { CircleCheckBig, Download, File, Hospital } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -16,6 +18,7 @@ import React, { useState } from "react";
 const Applications = () => {
   const { data: authUser } = useGetAuthUserQuery();
   const [activeTab, setActiveTab] = useState("all");
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   const {
     data: applications,
@@ -34,7 +37,55 @@ const Applications = () => {
   const [updateApplicationStatus] = useUpdateApplicationStatusMutation();
 
   const handleStatusChange = async (id: number, status: string) => {
-    await updateApplicationStatus({ id, status });
+    if (updatingId === id) return;
+    setUpdatingId(id);
+    try {
+      await updateApplicationStatus({ id, status }).unwrap();
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleDownloadAgreement = (application: Application) => {
+    if (!application.lease) return;
+    downloadLeaseAgreementPdf({
+      leaseId: application.lease.id,
+      startDate: application.lease.startDate,
+      endDate: application.lease.endDate,
+      rent: application.lease.rent,
+      deposit: application.lease.deposit,
+      property: {
+        name: application.property.name,
+        propertyType: application.property.propertyType,
+        beds: application.property.beds,
+        baths: application.property.baths,
+        squareFeet: application.property.squareFeet,
+        isPetsAllowed: application.property.isPetsAllowed,
+        isParkingIncluded: application.property.isParkingIncluded,
+        location: application.property.location,
+        address: application.property.address,
+      },
+      landlord: {
+        name:
+          application.manager?.name ||
+          application.property.manager?.name ||
+          authUser?.userInfo?.name,
+        email:
+          application.manager?.email ||
+          application.property.manager?.email ||
+          authUser?.userInfo?.email,
+        phoneNumber:
+          application.manager?.phoneNumber ||
+          application.property.manager?.phoneNumber ||
+          authUser?.userInfo?.phoneNumber,
+      },
+      tenant: {
+        name: application.tenant?.name || application.name,
+        email: application.tenant?.email || application.email,
+        phoneNumber:
+          application.tenant?.phoneNumber || application.phoneNumber,
+      },
+    });
   };
 
   if (isLoading) return <Loading />;
@@ -75,7 +126,7 @@ const Applications = () => {
                   application={application}
                   userType="manager"
                 >
-                  <div className="flex justify-between gap-5 w-full pb-4 px-4">
+                  <div className="flex flex-wrap justify-between gap-5 w-full pb-4 px-4">
                     {/* Colored Section Status */}
                     <div
                       className={`p-4 text-green-700 grow ${application.status === "Approved"
@@ -91,7 +142,7 @@ const Applications = () => {
                           Application submitted on{" "}
                           {new Date(
                             application.applicationDate
-                          ).toLocaleDateString()}
+                          ).toLocaleDateString("en-IN")}
                           .
                         </span>
                         <CircleCheckBig className="w-5 h-5 mr-2 shrink-0" />
@@ -114,7 +165,7 @@ const Applications = () => {
                     </div>
 
                     {/* Right Buttons */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/managers/properties/${application.property.id}`}
                         className={`bg-white border border-gray-300 text-gray-700 py-2 px-4 
@@ -123,8 +174,9 @@ const Applications = () => {
                         <Hospital className="w-5 h-5 mr-2" />
                         Property Details
                       </Link>
-                      {application.status === "Approved" && (
+                      {application.status === "Approved" && application.lease && (
                         <button
+                          onClick={() => handleDownloadAgreement(application)}
                           className={`bg-white border border-gray-300 text-gray-700 py-2 px-4
                           rounded-md flex items-center justify-center hover:bg-primary-700 hover:text-primary-50 cursor-pointer`}
                         >
@@ -135,15 +187,17 @@ const Applications = () => {
                       {application.status === "Pending" && (
                         <>
                           <button
-                            className="px-4 py-2 text-sm text-white bg-green-600 rounded hover:bg-green-500 cursor-pointer"
+                            disabled={updatingId === application.id}
+                            className="px-4 py-2 text-sm text-white bg-green-600 rounded hover:bg-green-500 disabled:opacity-60 cursor-pointer"
                             onClick={() =>
                               handleStatusChange(application.id, "Approved")
                             }
                           >
-                            Approve
+                            {updatingId === application.id ? "Approving..." : "Approve"}
                           </button>
                           <button
-                            className="px-4 py-2 text-sm text-white bg-red-600 rounded hover:bg-red-500 cursor-pointer"
+                            disabled={updatingId === application.id}
+                            className="px-4 py-2 text-sm text-white bg-red-600 rounded hover:bg-red-500 disabled:opacity-60 cursor-pointer"
                             onClick={() =>
                               handleStatusChange(application.id, "Denied")
                             }
@@ -153,12 +207,13 @@ const Applications = () => {
                         </>
                       )}
                       {application.status === "Denied" && (
-                        <button
+                        <a
+                          href={`mailto:${application.email || application.tenant?.email || ""}`}
                           className={`bg-gray-800 text-white py-2 px-4 rounded-md flex items-center
                           justify-center hover:bg-secondary-500 hover:text-primary-50 cursor-pointer`}
                         >
                           Contact User
-                        </button>
+                        </a>
                       )}
                     </div>
                   </div>

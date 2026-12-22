@@ -24,7 +24,6 @@ const NewProperty = () => {
       description: "",
       pricePerMonth: 15000,
       securityDeposit: 30000,
-      applicationFee: 500,
       isPetsAllowed: true,
       isParkingIncluded: true,
       photoUrls: [],
@@ -99,27 +98,22 @@ const NewProperty = () => {
 
             <hr className="my-6 border-gray-200" />
 
-            {/* Fees */}
+            {/* Rent & Security Deposit */}
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold mb-4">Fees (INR ₹)</h2>
-              <CustomFormField
-                name="pricePerMonth"
-                label="Price per Month (₹)"
-                type="number"
-                min={1}
-                step={1}
-              />
+              <h2 className="text-lg font-semibold mb-4">
+                Rent & Security Deposit (INR ₹)
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomFormField
-                  name="securityDeposit"
-                  label="Security Deposit (₹)"
+                  name="pricePerMonth"
+                  label="Monthly Rent (₹)"
                   type="number"
-                  min={0}
+                  min={1}
                   step={1}
                 />
                 <CustomFormField
-                  name="applicationFee"
-                  label="Application Fee (₹)"
+                  name="securityDeposit"
+                  label="Refundable Security Deposit (₹)"
                   type="number"
                   min={0}
                   step={1}

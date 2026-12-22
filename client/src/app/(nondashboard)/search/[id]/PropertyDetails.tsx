@@ -80,23 +80,32 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             <TabsTrigger value="parking" className="cursor-pointer">Parking</TabsTrigger>
           </TabsList>
           <TabsContent value="required-fees" className="w-full sm:w-1/2">
-            <p className="font-semibold mt-5 mb-2">One time move in fees</p>
+            <p className="font-semibold mt-5 mb-2">Move-in payments (INR ₹)</p>
             <hr />
             <div className="flex justify-between py-2 px-2 bg-secondary-50">
               <span className="text-primary-700 font-medium">
-                Application Fee
+                1st Month Rent
               </span>
               <span className="text-primary-700">
-                {formatCurrency(property.applicationFee)}
+                {formatCurrency(property.pricePerMonth)}
               </span>
             </div>
             <hr />
             <div className="flex justify-between py-2 px-2 bg-secondary-50">
               <span className="text-primary-700 font-medium">
-                Security Deposit
+                Refundable Security Deposit
               </span>
               <span className="text-primary-700">
                 {formatCurrency(property.securityDeposit)}
+              </span>
+            </div>
+            <hr />
+            <div className="flex justify-between py-2 px-2 bg-secondary-100 font-semibold">
+              <span className="text-primary-900">Move-In Total</span>
+              <span className="text-primary-900">
+                {formatCurrency(
+                  property.pricePerMonth + property.securityDeposit,
+                )}
               </span>
             </div>
             <hr />

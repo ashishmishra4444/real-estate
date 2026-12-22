@@ -302,6 +302,55 @@ export const api = createApi({
       },
     }),
 
+    createPaymentOrder: build.mutation<
+      {
+        orderId: string;
+        amount: number;
+        amountInRupees: number;
+        currency: string;
+        keyId: string;
+        paymentId: number | null;
+        description: string;
+        dueDate: string;
+        leaseId: number;
+        cycleNumber: number;
+      },
+      number
+    >({
+      query: (leaseId) => ({
+        url: `leases/${leaseId}/payments/order`,
+        method: "POST",
+      }),
+      async onQueryStarted(_, { queryFulfilled }) {
+        await withToast(queryFulfilled, {
+          error: "Failed to initiate Razorpay payment order.",
+        });
+      },
+    }),
+
+    verifyPayment: build.mutation<
+      { message: string; payment: Payment },
+      {
+        leaseId: number;
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }
+    >({
+      query: ({ leaseId, ...body }) => ({
+        url: `leases/${leaseId}/payments/verify`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Payments", "Leases"],
+      async onQueryStarted(_, { queryFulfilled }) {
+        await withToast(queryFulfilled, {
+          success: "Payment verified and recorded successfully!",
+          error: "Payment verification failed.",
+        });
+      },
+    }),
+
     // application related endpoints
     getApplications: build.query<
       Application[],
@@ -376,6 +425,8 @@ export const {
   useGetLeasesQuery,
   useGetPropertyLeasesQuery,
   useGetPaymentsQuery,
+  useCreatePaymentOrderMutation,
+  useVerifyPaymentMutation,
   useGetApplicationsQuery,
   useUpdateApplicationStatusMutation,
   useCreateApplicationMutation,

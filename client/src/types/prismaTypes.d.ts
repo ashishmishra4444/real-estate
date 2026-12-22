@@ -1711,7 +1711,6 @@ export namespace Prisma {
     id: number | null
     pricePerMonth: number | null
     securityDeposit: number | null
-    applicationFee: number | null
     beds: number | null
     baths: number | null
     squareFeet: number | null
@@ -1724,7 +1723,6 @@ export namespace Prisma {
     id: number | null
     pricePerMonth: number | null
     securityDeposit: number | null
-    applicationFee: number | null
     beds: number | null
     baths: number | null
     squareFeet: number | null
@@ -1739,7 +1737,6 @@ export namespace Prisma {
     description: string | null
     pricePerMonth: number | null
     securityDeposit: number | null
-    applicationFee: number | null
     isPetsAllowed: boolean | null
     isParkingIncluded: boolean | null
     beds: number | null
@@ -1759,7 +1756,6 @@ export namespace Prisma {
     description: string | null
     pricePerMonth: number | null
     securityDeposit: number | null
-    applicationFee: number | null
     isPetsAllowed: boolean | null
     isParkingIncluded: boolean | null
     beds: number | null
@@ -1779,7 +1775,6 @@ export namespace Prisma {
     description: number
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls: number
     amenities: number
     highlights: number
@@ -1802,7 +1797,6 @@ export namespace Prisma {
     id?: true
     pricePerMonth?: true
     securityDeposit?: true
-    applicationFee?: true
     beds?: true
     baths?: true
     squareFeet?: true
@@ -1815,7 +1809,6 @@ export namespace Prisma {
     id?: true
     pricePerMonth?: true
     securityDeposit?: true
-    applicationFee?: true
     beds?: true
     baths?: true
     squareFeet?: true
@@ -1830,7 +1823,6 @@ export namespace Prisma {
     description?: true
     pricePerMonth?: true
     securityDeposit?: true
-    applicationFee?: true
     isPetsAllowed?: true
     isParkingIncluded?: true
     beds?: true
@@ -1850,7 +1842,6 @@ export namespace Prisma {
     description?: true
     pricePerMonth?: true
     securityDeposit?: true
-    applicationFee?: true
     isPetsAllowed?: true
     isParkingIncluded?: true
     beds?: true
@@ -1870,7 +1861,6 @@ export namespace Prisma {
     description?: true
     pricePerMonth?: true
     securityDeposit?: true
-    applicationFee?: true
     photoUrls?: true
     amenities?: true
     highlights?: true
@@ -1980,7 +1970,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls: string[]
     amenities: $Enums.Amenity[]
     highlights: $Enums.Highlight[]
@@ -2022,7 +2011,6 @@ export namespace Prisma {
     description?: boolean
     pricePerMonth?: boolean
     securityDeposit?: boolean
-    applicationFee?: boolean
     photoUrls?: boolean
     amenities?: boolean
     highlights?: boolean
@@ -2052,7 +2040,6 @@ export namespace Prisma {
     description?: boolean
     pricePerMonth?: boolean
     securityDeposit?: boolean
-    applicationFee?: boolean
     photoUrls?: boolean
     amenities?: boolean
     highlights?: boolean
@@ -2077,7 +2064,6 @@ export namespace Prisma {
     description?: boolean
     pricePerMonth?: boolean
     securityDeposit?: boolean
-    applicationFee?: boolean
     photoUrls?: boolean
     amenities?: boolean
     highlights?: boolean
@@ -2102,7 +2088,6 @@ export namespace Prisma {
     description?: boolean
     pricePerMonth?: boolean
     securityDeposit?: boolean
-    applicationFee?: boolean
     photoUrls?: boolean
     amenities?: boolean
     highlights?: boolean
@@ -2119,7 +2104,7 @@ export namespace Prisma {
     managerCognitoId?: boolean
   }
 
-  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "photoUrls" | "amenities" | "highlights" | "isPetsAllowed" | "isParkingIncluded" | "beds" | "baths" | "squareFeet" | "propertyType" | "postedDate" | "averageRating" | "numberOfReviews" | "locationId" | "managerCognitoId", ExtArgs["result"]["property"]>
+  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "pricePerMonth" | "securityDeposit" | "photoUrls" | "amenities" | "highlights" | "isPetsAllowed" | "isParkingIncluded" | "beds" | "baths" | "squareFeet" | "propertyType" | "postedDate" | "averageRating" | "numberOfReviews" | "locationId" | "managerCognitoId", ExtArgs["result"]["property"]>
   export type PropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     location?: boolean | LocationDefaultArgs<ExtArgs>
     manager?: boolean | ManagerDefaultArgs<ExtArgs>
@@ -2154,7 +2139,6 @@ export namespace Prisma {
       description: string
       pricePerMonth: number
       securityDeposit: number
-      applicationFee: number
       photoUrls: string[]
       amenities: $Enums.Amenity[]
       highlights: $Enums.Highlight[]
@@ -2603,7 +2587,6 @@ export namespace Prisma {
     readonly description: FieldRef<"Property", 'String'>
     readonly pricePerMonth: FieldRef<"Property", 'Float'>
     readonly securityDeposit: FieldRef<"Property", 'Float'>
-    readonly applicationFee: FieldRef<"Property", 'Float'>
     readonly photoUrls: FieldRef<"Property", 'String[]'>
     readonly amenities: FieldRef<"Property", 'Amenity[]'>
     readonly highlights: FieldRef<"Property", 'Highlight[]'>
@@ -8800,6 +8783,9 @@ export namespace Prisma {
     paymentDate: Date | null
     paymentStatus: $Enums.PaymentStatus | null
     leaseId: number | null
+    transactionId: string | null
+    paymentMethod: string | null
+    description: string | null
   }
 
   export type PaymentMaxAggregateOutputType = {
@@ -8810,6 +8796,9 @@ export namespace Prisma {
     paymentDate: Date | null
     paymentStatus: $Enums.PaymentStatus | null
     leaseId: number | null
+    transactionId: string | null
+    paymentMethod: string | null
+    description: string | null
   }
 
   export type PaymentCountAggregateOutputType = {
@@ -8820,6 +8809,9 @@ export namespace Prisma {
     paymentDate: number
     paymentStatus: number
     leaseId: number
+    transactionId: number
+    paymentMethod: number
+    description: number
     _all: number
   }
 
@@ -8846,6 +8838,9 @@ export namespace Prisma {
     paymentDate?: true
     paymentStatus?: true
     leaseId?: true
+    transactionId?: true
+    paymentMethod?: true
+    description?: true
   }
 
   export type PaymentMaxAggregateInputType = {
@@ -8856,6 +8851,9 @@ export namespace Prisma {
     paymentDate?: true
     paymentStatus?: true
     leaseId?: true
+    transactionId?: true
+    paymentMethod?: true
+    description?: true
   }
 
   export type PaymentCountAggregateInputType = {
@@ -8866,6 +8864,9 @@ export namespace Prisma {
     paymentDate?: true
     paymentStatus?: true
     leaseId?: true
+    transactionId?: true
+    paymentMethod?: true
+    description?: true
     _all?: true
   }
 
@@ -8963,6 +8964,9 @@ export namespace Prisma {
     paymentDate: Date
     paymentStatus: $Enums.PaymentStatus
     leaseId: number
+    transactionId: string | null
+    paymentMethod: string | null
+    description: string | null
     _count: PaymentCountAggregateOutputType | null
     _avg: PaymentAvgAggregateOutputType | null
     _sum: PaymentSumAggregateOutputType | null
@@ -8992,6 +8996,9 @@ export namespace Prisma {
     paymentDate?: boolean
     paymentStatus?: boolean
     leaseId?: boolean
+    transactionId?: boolean
+    paymentMethod?: boolean
+    description?: boolean
     lease?: boolean | LeaseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
@@ -9003,6 +9010,9 @@ export namespace Prisma {
     paymentDate?: boolean
     paymentStatus?: boolean
     leaseId?: boolean
+    transactionId?: boolean
+    paymentMethod?: boolean
+    description?: boolean
     lease?: boolean | LeaseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
@@ -9014,6 +9024,9 @@ export namespace Prisma {
     paymentDate?: boolean
     paymentStatus?: boolean
     leaseId?: boolean
+    transactionId?: boolean
+    paymentMethod?: boolean
+    description?: boolean
     lease?: boolean | LeaseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
@@ -9025,9 +9038,12 @@ export namespace Prisma {
     paymentDate?: boolean
     paymentStatus?: boolean
     leaseId?: boolean
+    transactionId?: boolean
+    paymentMethod?: boolean
+    description?: boolean
   }
 
-  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "amountDue" | "amountPaid" | "dueDate" | "paymentDate" | "paymentStatus" | "leaseId", ExtArgs["result"]["payment"]>
+  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "amountDue" | "amountPaid" | "dueDate" | "paymentDate" | "paymentStatus" | "leaseId" | "transactionId" | "paymentMethod" | "description", ExtArgs["result"]["payment"]>
   export type PaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     lease?: boolean | LeaseDefaultArgs<ExtArgs>
   }
@@ -9051,6 +9067,9 @@ export namespace Prisma {
       paymentDate: Date
       paymentStatus: $Enums.PaymentStatus
       leaseId: number
+      transactionId: string | null
+      paymentMethod: string | null
+      description: string | null
     }, ExtArgs["result"]["payment"]>
     composites: {}
   }
@@ -9482,6 +9501,9 @@ export namespace Prisma {
     readonly paymentDate: FieldRef<"Payment", 'DateTime'>
     readonly paymentStatus: FieldRef<"Payment", 'PaymentStatus'>
     readonly leaseId: FieldRef<"Payment", 'Int'>
+    readonly transactionId: FieldRef<"Payment", 'String'>
+    readonly paymentMethod: FieldRef<"Payment", 'String'>
+    readonly description: FieldRef<"Payment", 'String'>
   }
     
 
@@ -9916,7 +9938,6 @@ export namespace Prisma {
     description: 'description',
     pricePerMonth: 'pricePerMonth',
     securityDeposit: 'securityDeposit',
-    applicationFee: 'applicationFee',
     photoUrls: 'photoUrls',
     amenities: 'amenities',
     highlights: 'highlights',
@@ -10006,7 +10027,10 @@ export namespace Prisma {
     dueDate: 'dueDate',
     paymentDate: 'paymentDate',
     paymentStatus: 'paymentStatus',
-    leaseId: 'leaseId'
+    leaseId: 'leaseId',
+    transactionId: 'transactionId',
+    paymentMethod: 'paymentMethod',
+    description: 'description'
   };
 
   export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
@@ -10186,7 +10210,6 @@ export namespace Prisma {
     description?: StringFilter<"Property"> | string
     pricePerMonth?: FloatFilter<"Property"> | number
     securityDeposit?: FloatFilter<"Property"> | number
-    applicationFee?: FloatFilter<"Property"> | number
     photoUrls?: StringNullableListFilter<"Property">
     amenities?: EnumAmenityNullableListFilter<"Property">
     highlights?: EnumHighlightNullableListFilter<"Property">
@@ -10215,7 +10238,6 @@ export namespace Prisma {
     description?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     photoUrls?: SortOrder
     amenities?: SortOrder
     highlights?: SortOrder
@@ -10247,7 +10269,6 @@ export namespace Prisma {
     description?: StringFilter<"Property"> | string
     pricePerMonth?: FloatFilter<"Property"> | number
     securityDeposit?: FloatFilter<"Property"> | number
-    applicationFee?: FloatFilter<"Property"> | number
     photoUrls?: StringNullableListFilter<"Property">
     amenities?: EnumAmenityNullableListFilter<"Property">
     highlights?: EnumHighlightNullableListFilter<"Property">
@@ -10276,7 +10297,6 @@ export namespace Prisma {
     description?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     photoUrls?: SortOrder
     amenities?: SortOrder
     highlights?: SortOrder
@@ -10307,7 +10327,6 @@ export namespace Prisma {
     description?: StringWithAggregatesFilter<"Property"> | string
     pricePerMonth?: FloatWithAggregatesFilter<"Property"> | number
     securityDeposit?: FloatWithAggregatesFilter<"Property"> | number
-    applicationFee?: FloatWithAggregatesFilter<"Property"> | number
     photoUrls?: StringNullableListFilter<"Property">
     amenities?: EnumAmenityNullableListFilter<"Property">
     highlights?: EnumHighlightNullableListFilter<"Property">
@@ -10684,6 +10703,9 @@ export namespace Prisma {
     paymentDate?: DateTimeFilter<"Payment"> | Date | string
     paymentStatus?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
     leaseId?: IntFilter<"Payment"> | number
+    transactionId?: StringNullableFilter<"Payment"> | string | null
+    paymentMethod?: StringNullableFilter<"Payment"> | string | null
+    description?: StringNullableFilter<"Payment"> | string | null
     lease?: XOR<LeaseScalarRelationFilter, LeaseWhereInput>
   }
 
@@ -10695,11 +10717,15 @@ export namespace Prisma {
     paymentDate?: SortOrder
     paymentStatus?: SortOrder
     leaseId?: SortOrder
+    transactionId?: SortOrderInput | SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     lease?: LeaseOrderByWithRelationInput
   }
 
   export type PaymentWhereUniqueInput = Prisma.AtLeast<{
     id?: number
+    transactionId?: string
     AND?: PaymentWhereInput | PaymentWhereInput[]
     OR?: PaymentWhereInput[]
     NOT?: PaymentWhereInput | PaymentWhereInput[]
@@ -10709,8 +10735,10 @@ export namespace Prisma {
     paymentDate?: DateTimeFilter<"Payment"> | Date | string
     paymentStatus?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
     leaseId?: IntFilter<"Payment"> | number
+    paymentMethod?: StringNullableFilter<"Payment"> | string | null
+    description?: StringNullableFilter<"Payment"> | string | null
     lease?: XOR<LeaseScalarRelationFilter, LeaseWhereInput>
-  }, "id">
+  }, "id" | "transactionId">
 
   export type PaymentOrderByWithAggregationInput = {
     id?: SortOrder
@@ -10720,6 +10748,9 @@ export namespace Prisma {
     paymentDate?: SortOrder
     paymentStatus?: SortOrder
     leaseId?: SortOrder
+    transactionId?: SortOrderInput | SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     _count?: PaymentCountOrderByAggregateInput
     _avg?: PaymentAvgOrderByAggregateInput
     _max?: PaymentMaxOrderByAggregateInput
@@ -10738,6 +10769,9 @@ export namespace Prisma {
     paymentDate?: DateTimeWithAggregatesFilter<"Payment"> | Date | string
     paymentStatus?: EnumPaymentStatusWithAggregatesFilter<"Payment"> | $Enums.PaymentStatus
     leaseId?: IntWithAggregatesFilter<"Payment"> | number
+    transactionId?: StringNullableWithAggregatesFilter<"Payment"> | string | null
+    paymentMethod?: StringNullableWithAggregatesFilter<"Payment"> | string | null
+    description?: StringNullableWithAggregatesFilter<"Payment"> | string | null
   }
 
   export type PropertyCreateInput = {
@@ -10745,7 +10779,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -10772,7 +10805,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -10798,7 +10830,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -10825,7 +10856,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -10852,7 +10882,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -10874,7 +10903,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -10895,7 +10923,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -11238,6 +11265,9 @@ export namespace Prisma {
     dueDate: Date | string
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
     lease: LeaseCreateNestedOneWithoutPaymentsInput
   }
 
@@ -11249,6 +11279,9 @@ export namespace Prisma {
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
     leaseId: number
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
   }
 
   export type PaymentUpdateInput = {
@@ -11257,6 +11290,9 @@ export namespace Prisma {
     dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     lease?: LeaseUpdateOneRequiredWithoutPaymentsNestedInput
   }
 
@@ -11268,6 +11304,9 @@ export namespace Prisma {
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
     leaseId?: IntFieldUpdateOperationsInput | number
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PaymentCreateManyInput = {
@@ -11278,6 +11317,9 @@ export namespace Prisma {
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
     leaseId: number
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
   }
 
   export type PaymentUpdateManyMutationInput = {
@@ -11286,6 +11328,9 @@ export namespace Prisma {
     dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PaymentUncheckedUpdateManyInput = {
@@ -11296,6 +11341,9 @@ export namespace Prisma {
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
     leaseId?: IntFieldUpdateOperationsInput | number
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -11455,7 +11503,6 @@ export namespace Prisma {
     description?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     photoUrls?: SortOrder
     amenities?: SortOrder
     highlights?: SortOrder
@@ -11476,7 +11523,6 @@ export namespace Prisma {
     id?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     beds?: SortOrder
     baths?: SortOrder
     squareFeet?: SortOrder
@@ -11491,7 +11537,6 @@ export namespace Prisma {
     description?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     isPetsAllowed?: SortOrder
     isParkingIncluded?: SortOrder
     beds?: SortOrder
@@ -11511,7 +11556,6 @@ export namespace Prisma {
     description?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     isPetsAllowed?: SortOrder
     isParkingIncluded?: SortOrder
     beds?: SortOrder
@@ -11529,7 +11573,6 @@ export namespace Prisma {
     id?: SortOrder
     pricePerMonth?: SortOrder
     securityDeposit?: SortOrder
-    applicationFee?: SortOrder
     beds?: SortOrder
     baths?: SortOrder
     squareFeet?: SortOrder
@@ -11956,6 +11999,9 @@ export namespace Prisma {
     paymentDate?: SortOrder
     paymentStatus?: SortOrder
     leaseId?: SortOrder
+    transactionId?: SortOrder
+    paymentMethod?: SortOrder
+    description?: SortOrder
   }
 
   export type PaymentAvgOrderByAggregateInput = {
@@ -11973,6 +12019,9 @@ export namespace Prisma {
     paymentDate?: SortOrder
     paymentStatus?: SortOrder
     leaseId?: SortOrder
+    transactionId?: SortOrder
+    paymentMethod?: SortOrder
+    description?: SortOrder
   }
 
   export type PaymentMinOrderByAggregateInput = {
@@ -11983,6 +12032,9 @@ export namespace Prisma {
     paymentDate?: SortOrder
     paymentStatus?: SortOrder
     leaseId?: SortOrder
+    transactionId?: SortOrder
+    paymentMethod?: SortOrder
+    description?: SortOrder
   }
 
   export type PaymentSumOrderByAggregateInput = {
@@ -13214,7 +13266,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13240,7 +13291,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13295,7 +13345,6 @@ export namespace Prisma {
     description?: StringFilter<"Property"> | string
     pricePerMonth?: FloatFilter<"Property"> | number
     securityDeposit?: FloatFilter<"Property"> | number
-    applicationFee?: FloatFilter<"Property"> | number
     photoUrls?: StringNullableListFilter<"Property">
     amenities?: EnumAmenityNullableListFilter<"Property">
     highlights?: EnumHighlightNullableListFilter<"Property">
@@ -13317,7 +13366,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13343,7 +13391,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13373,7 +13420,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13399,7 +13445,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13557,7 +13602,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13583,7 +13627,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13634,7 +13677,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13660,7 +13702,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13753,7 +13794,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -13779,7 +13819,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -13868,7 +13907,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13894,7 +13932,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -13979,6 +14016,9 @@ export namespace Prisma {
     dueDate: Date | string
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
   }
 
   export type PaymentUncheckedCreateWithoutLeaseInput = {
@@ -13988,6 +14028,9 @@ export namespace Prisma {
     dueDate: Date | string
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
   }
 
   export type PaymentCreateOrConnectWithoutLeaseInput = {
@@ -14016,7 +14059,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14042,7 +14084,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14155,6 +14196,9 @@ export namespace Prisma {
     paymentDate?: DateTimeFilter<"Payment"> | Date | string
     paymentStatus?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
     leaseId?: IntFilter<"Payment"> | number
+    transactionId?: StringNullableFilter<"Payment"> | string | null
+    paymentMethod?: StringNullableFilter<"Payment"> | string | null
+    description?: StringNullableFilter<"Payment"> | string | null
   }
 
   export type LeaseCreateWithoutPaymentsInput = {
@@ -14365,7 +14409,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -14386,7 +14429,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14412,7 +14454,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14438,7 +14479,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14480,7 +14520,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14506,7 +14545,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14532,7 +14570,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14554,7 +14591,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14580,7 +14616,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14606,7 +14641,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14693,7 +14727,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14719,7 +14752,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14745,7 +14777,6 @@ export namespace Prisma {
     description: string
     pricePerMonth: number
     securityDeposit: number
-    applicationFee: number
     photoUrls?: PropertyCreatephotoUrlsInput | string[]
     amenities?: PropertyCreateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyCreatehighlightsInput | $Enums.Highlight[]
@@ -14767,7 +14798,6 @@ export namespace Prisma {
     description?: StringFieldUpdateOperationsInput | string
     pricePerMonth?: FloatFieldUpdateOperationsInput | number
     securityDeposit?: FloatFieldUpdateOperationsInput | number
-    applicationFee?: FloatFieldUpdateOperationsInput | number
     photoUrls?: PropertyUpdatephotoUrlsInput | string[]
     amenities?: PropertyUpdateamenitiesInput | $Enums.Amenity[]
     highlights?: PropertyUpdatehighlightsInput | $Enums.Highlight[]
@@ -14790,6 +14820,9 @@ export namespace Prisma {
     dueDate: Date | string
     paymentDate: Date | string
     paymentStatus: $Enums.PaymentStatus
+    transactionId?: string | null
+    paymentMethod?: string | null
+    description?: string | null
   }
 
   export type PaymentUpdateWithoutLeaseInput = {
@@ -14798,6 +14831,9 @@ export namespace Prisma {
     dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PaymentUncheckedUpdateWithoutLeaseInput = {
@@ -14807,6 +14843,9 @@ export namespace Prisma {
     dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PaymentUncheckedUpdateManyWithoutLeaseInput = {
@@ -14816,6 +14855,9 @@ export namespace Prisma {
     dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    transactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 
