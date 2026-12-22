@@ -249,7 +249,6 @@ export const createProperty = async (
 
     const pricePerMonth = Number(propertyData.pricePerMonth);
     const securityDeposit = Number(propertyData.securityDeposit);
-    const applicationFee = Number(propertyData.applicationFee);
     const beds = Number(propertyData.beds);
     const baths = Number(propertyData.baths);
     const squareFeet = Number(propertyData.squareFeet);
@@ -259,8 +258,6 @@ export const createProperty = async (
       pricePerMonth < 1 ||
       !Number.isFinite(securityDeposit) ||
       securityDeposit < 0 ||
-      !Number.isFinite(applicationFee) ||
-      applicationFee < 0 ||
       !Number.isInteger(beds) ||
       beds < 0 ||
       beds > 10 ||
@@ -272,7 +269,7 @@ export const createProperty = async (
     ) {
       res.status(400).json({
         message:
-          "Invalid property details: rent and square feet must be positive, deposits/fees cannot be negative, beds must be 0-10, and baths must be whole numbers from 1-10.",
+          "Invalid property details: rent and square feet must be positive, security deposit cannot be negative, beds must be 0-10, and baths must be whole numbers from 1-10.",
       });
       return;
     }
@@ -354,13 +351,6 @@ export const createProperty = async (
 
     const [longitude, latitude] = coordinates;
 
-    // create location
-    const [location] = await prisma.$queryRaw<Location[]>`
-      INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
-      VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
-      RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
-    `;
-
     const parsedAmenities =
       typeof propertyData.amenities === "string"
         ? propertyData.amenities
@@ -376,34 +366,44 @@ export const createProperty = async (
     if (isPetsAllowed) amenitiesSet.add("PetsAllowed");
     if (isParkingIncluded) amenitiesSet.add("Parking");
 
-    // create property
-    const newProperty = await prisma.property.create({
-      data: {
-        ...propertyData,
-        photoUrls,
-        locationId: location.id,
-        managerCognitoId,
-        amenities: Array.from(amenitiesSet),
-        highlights:
-          typeof propertyData.highlights === "string"
-            ? propertyData.highlights
-                .split(",")
-                .map((item: string) => item.trim())
-                .filter(Boolean)
-            : [],
-        isPetsAllowed,
-        isParkingIncluded,
-        pricePerMonth,
-        securityDeposit,
-        applicationFee,
-        beds,
-        baths,
-        squareFeet,
-      },
-      include: {
-        location: true,
-        manager: true,
-      },
+    // Wrap Location insert and Property creation in a single ACID transaction
+    // so a failed Property insert never leaves an orphan Location row.
+    const newProperty = await prisma.$transaction(async (tx) => {
+      const [location] = await tx.$queryRaw<Location[]>`
+        INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
+        VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
+        RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
+      `;
+
+      // Strip legacy applicationFee field if an old client submits it
+      const { applicationFee: _ignoredFee, ...safePropertyData } = propertyData;
+      return tx.property.create({
+        data: {
+          ...safePropertyData,
+          photoUrls,
+          locationId: location.id,
+          managerCognitoId,
+          amenities: Array.from(amenitiesSet),
+          highlights:
+            typeof propertyData.highlights === "string"
+              ? propertyData.highlights
+                  .split(",")
+                  .map((item: string) => item.trim())
+                  .filter(Boolean)
+              : [],
+          isPetsAllowed,
+          isParkingIncluded,
+          pricePerMonth,
+          securityDeposit,
+          beds,
+          baths,
+          squareFeet,
+        },
+        include: {
+          location: true,
+          manager: true,
+        },
+      });
     });
 
     res.status(201).json(newProperty);
@@ -440,7 +440,18 @@ export const getPropertyLeases = async (
           : { propertyId, tenantCognitoId: userId },
       include: {
         tenant: true,
-        property: true,
+        property: {
+          include: {
+            location: true,
+            manager: {
+              select: {
+                name: true,
+                email: true,
+                phoneNumber: true,
+              },
+            },
+          },
+        },
       },
     });
 

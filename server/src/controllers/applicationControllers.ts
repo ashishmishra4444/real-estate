@@ -38,10 +38,10 @@ export const listApplications = async (
       },
     });
 
-    function calculateNextPaymentDate(startDate: Date): Date {
+    function calculateNextPaymentDate(startDate: Date, endDate: Date): Date {
       const today = new Date();
       const nextPaymentDate = new Date(startDate);
-      while (nextPaymentDate <= today) {
+      while (nextPaymentDate <= today && nextPaymentDate < endDate) {
         nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
       }
       return nextPaymentDate;
@@ -57,7 +57,10 @@ export const listApplications = async (
       lease: app.lease
         ? {
             ...app.lease,
-            nextPaymentDate: calculateNextPaymentDate(app.lease.startDate),
+            nextPaymentDate: calculateNextPaymentDate(
+              app.lease.startDate,
+              app.lease.endDate,
+            ),
           }
         : null,
     }));
@@ -150,31 +153,52 @@ export const updateApplicationStatus = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { id } = req.params;
+    const applicationId = Number(req.params.id);
     const { status } = req.body;
-    console.log("status:", status);
 
-    const application = await prisma.application.findUnique({
-      where: { id: Number(id) },
-      include: {
-        property: true,
-        tenant: true,
-      },
-    });
-
-    if (!application) {
-      res.status(404).json({ message: "Application not found." });
+    if (Number.isNaN(applicationId)) {
+      res.status(400).json({ message: "Invalid application ID." });
       return;
     }
 
-    if (status === "Approved" && !application.leaseId) {
-      await prisma.$transaction(async (tx) => {
+    if (!["Pending", "Approved", "Denied"].includes(status)) {
+      res.status(400).json({ message: "Invalid application status." });
+      return;
+    }
+
+    const updatedApplication = await prisma.$transaction(async (tx) => {
+      // Lock the application row so concurrent double-clicks wait until this
+      // transaction finishes before checking leaseId (prevents duplicate leases).
+      const lockedRows = await tx.$queryRaw<{ id: number }[]>`
+        SELECT id FROM "Application" WHERE id = ${applicationId} FOR UPDATE
+      `;
+
+      if (lockedRows.length === 0) {
+        return null;
+      }
+
+      const application = await tx.application.findUnique({
+        where: { id: applicationId },
+        include: {
+          property: true,
+          tenant: true,
+        },
+      });
+
+      if (!application) {
+        return null;
+      }
+
+      if (status === "Approved" && !application.leaseId) {
+        const startDate = new Date();
+        const endDate = new Date(startDate);
+        // Standard Indian residential lease tenure: 11 months
+        endDate.setMonth(endDate.getMonth() + 11);
+
         const newLease = await tx.lease.create({
           data: {
-            startDate: new Date(),
-            endDate: new Date(
-              new Date().setFullYear(new Date().getFullYear() + 1),
-            ),
+            startDate,
+            endDate,
             rent: application.property.pricePerMonth,
             deposit: application.property.securityDeposit,
             propertyId: application.propertyId,
@@ -182,7 +206,25 @@ export const updateApplicationStatus = async (
           },
         });
 
-        // Update the property to connect the tenant
+        const moveInAmount =
+          application.property.pricePerMonth +
+          application.property.securityDeposit;
+
+        // Create the first Pending Move-In bill inside the same ACID transaction
+        await tx.payment.create({
+          data: {
+            leaseId: newLease.id,
+            amountDue: moveInAmount,
+            amountPaid: 0,
+            dueDate: startDate,
+            paymentDate: startDate,
+            paymentStatus: "Pending",
+            description:
+              "Move-In Payment (1st Month Rent + Refundable Security Deposit)",
+          },
+        });
+
+        // Connect the tenant to the property
         await tx.property.update({
           where: { id: application.propertyId },
           data: {
@@ -192,29 +234,43 @@ export const updateApplicationStatus = async (
           },
         });
 
-        // Update the application status and connect the newly created lease
+        // Update application status and link the newly created lease
         await tx.application.update({
-          where: { id: Number(id) },
+          where: { id: applicationId },
           data: { status, leaseId: newLease.id },
         });
-      });
-    } else {
-      // Update the application status (for "Denied", "Pending", or already-leased approvals)
-      await prisma.application.update({
-        where: { id: Number(id) },
-        data: { status },
-      });
-    }
+      } else {
+        await tx.application.update({
+          where: { id: applicationId },
+          data: { status },
+        });
+      }
 
-    // Respond with the updated application details
-    const updatedApplication = await prisma.application.findUnique({
-      where: { id: Number(id) },
-      include: {
-        property: true,
-        tenant: true,
-        lease: true,
-      },
+      return tx.application.findUnique({
+        where: { id: applicationId },
+        include: {
+          property: {
+            include: {
+              location: true,
+              manager: {
+                select: {
+                  name: true,
+                  email: true,
+                  phoneNumber: true,
+                },
+              },
+            },
+          },
+          tenant: true,
+          lease: true,
+        },
+      });
     });
+
+    if (!updatedApplication) {
+      res.status(404).json({ message: "Application not found." });
+      return;
+    }
 
     res.json(updatedApplication);
   } catch (error: any) {

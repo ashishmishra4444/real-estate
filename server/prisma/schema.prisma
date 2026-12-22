@@ -71,7 +71,6 @@ model Property {
     description       String
     pricePerMonth     Float
     securityDeposit   Float
-    applicationFee    Float
     photoUrls         String[]
     amenities         Amenity[]
     highlights        Highlight[]
@@ -170,6 +169,9 @@ model Payment {
     paymentDate   DateTime
     paymentStatus PaymentStatus
     leaseId       Int
+    transactionId String?       @unique
+    paymentMethod String?
+    description   String?
 
     lease Lease @relation(fields: [leaseId], references: [id])
 }
