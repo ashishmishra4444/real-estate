@@ -48,3 +48,43 @@ export const authMiddleware = (allowedRoles: string[]) => {
     next();
   };
 };
+
+export const optionalAuthMiddleware = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    req.user = undefined;
+    next();
+    return;
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    req.user = undefined;
+    next();
+    return;
+  }
+
+  try {
+    const decoded = jwt.decode(token) as DecodedToken | null;
+    if (
+      decoded &&
+      typeof decoded === "object" &&
+      typeof decoded.sub === "string"
+    ) {
+      req.user = {
+        id: decoded.sub,
+        role: (decoded["custom:role"] || "").toLowerCase(),
+      };
+    } else {
+      req.user = undefined;
+    }
+  } catch {
+    req.user = undefined;
+  }
+
+  next();
+};
