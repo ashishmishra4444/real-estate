@@ -12,6 +12,7 @@ import { Bell, MessageCircle, Plus, Search } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { SidebarTrigger } from "./ui/sidebar";
+import { clearAllAiChatHistory } from "./AiAssistant";
 
 const Navbar = () => {
 
@@ -22,6 +23,7 @@ const Navbar = () => {
   const isDashboardPage = pathName.includes("/managers") || pathName.includes("/tenants");
 
   const handleSignOut = async () => {
+    clearAllAiChatHistory();
     await signOut();
     window.location.href = "/";
   }

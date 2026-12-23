@@ -28,7 +28,31 @@ interface ChatEntry extends AiChatMessage {
 }
 
 const STORAGE_KEY_PREFIX = "rentora_ai_chat_v1:";
+const GUEST_STORAGE_KEY = `${STORAGE_KEY_PREFIX}guest`;
 const MAX_STORED_MESSAGES = 30;
+const GUEST_CHAT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const USER_CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+interface StoredChatPayload {
+  savedAt: number;
+  messages: ChatEntry[];
+}
+
+/**
+ * Clears all persisted Rentora AI chat threads (signed-in & guest).
+ * Called on Sign Out so neither the user's nor pre-login guest messages linger.
+ */
+export function clearAllAiChatHistory(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove = Object.keys(window.localStorage).filter((key) =>
+      key.startsWith(STORAGE_KEY_PREFIX),
+    );
+    keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const WELCOME_MESSAGE: ChatEntry = {
   id: "welcome",
@@ -59,15 +83,33 @@ function createMessageId(prefix: string): string {
   return `${prefix}-${unique}`;
 }
 
-function readStoredMessages(key: string): ChatEntry[] {
+function readStoredMessages(key: string, ttlMs: number): ChatEntry[] {
   if (typeof window === "undefined") return [WELCOME_MESSAGE];
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return [WELCOME_MESSAGE];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) return [WELCOME_MESSAGE];
+    const parsed = JSON.parse(raw) as Partial<StoredChatPayload> | unknown;
+
+    // Require the timestamped { savedAt, messages } envelope and enforce TTL expiry
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed) ||
+      typeof (parsed as StoredChatPayload).savedAt !== "number" ||
+      !Array.isArray((parsed as StoredChatPayload).messages)
+    ) {
+      window.localStorage.removeItem(key);
+      return [WELCOME_MESSAGE];
+    }
+
+    const payload = parsed as StoredChatPayload;
+    if (Date.now() - payload.savedAt > ttlMs) {
+      window.localStorage.removeItem(key);
+      return [WELCOME_MESSAGE];
+    }
+
     const seenIds = new Set<string>();
-    const valid = parsed
+    const valid = payload.messages
       .filter(
         (item): item is ChatEntry =>
           item &&
@@ -391,13 +433,21 @@ function renderFormattedText(text: string): React.ReactNode {
 
 const AiAssistant = () => {
   const pathname = usePathname();
-  const { user } = useAuthenticator((context) => [context.user]);
-  const storageKey = `${STORAGE_KEY_PREFIX}${user?.userId || "guest"}`;
+  const { user, authStatus } = useAuthenticator((context) => [
+    context.user,
+    context.authStatus,
+  ]);
+  const isSignedIn = authStatus === "authenticated" && Boolean(user?.userId);
+  const storageKey = isSignedIn
+    ? `${STORAGE_KEY_PREFIX}${user.userId}`
+    : GUEST_STORAGE_KEY;
+  const ttlMs = isSignedIn ? USER_CHAT_TTL_MS : GUEST_CHAT_TTL_MS;
 
   const [openedOnPath, setOpenedOnPath] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([WELCOME_MESSAGE]);
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const prevAuthStatusRef = useRef<string>(authStatus);
   const [sendAiChat, { isLoading }] = useSendAiChatMutation();
   const widgetRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -410,26 +460,56 @@ const AiAssistant = () => {
   const activeNavHref =
     pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
 
-  // Hydrate chat history from localStorage when mounted or when signed-in user changes
+  // Hydrate chat history only after Cognito authStatus settles ("authenticated" or "unauthenticated")
   useEffect(() => {
-    const stored = readStoredMessages(storageKey);
+    if (authStatus === "configuring") return;
+
+    const prevStatus = prevAuthStatusRef.current;
+    prevAuthStatusRef.current = authStatus;
+
+    let nextMessages: ChatEntry[];
+    if (prevStatus === "authenticated" && authStatus === "unauthenticated") {
+      // Signed out in-app: wipe both user and guest chat threads
+      clearAllAiChatHistory();
+      nextMessages = [WELCOME_MESSAGE];
+    } else {
+      if (authStatus === "authenticated") {
+        // Signing in clears any pre-login guest conversation so it can never reappear later
+        try {
+          window.localStorage.removeItem(GUEST_STORAGE_KEY);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      nextMessages = readStoredMessages(storageKey, ttlMs);
+    }
+
     const id = window.requestAnimationFrame(() => {
-      setMessages(stored);
+      setMessages(nextMessages);
       setHydratedKey(storageKey);
     });
     return () => window.cancelAnimationFrame(id);
-  }, [storageKey]);
+  }, [authStatus, storageKey, ttlMs]);
 
-  // Persist chat history for the active user until they click Reset
+  // Persist chat history with a savedAt timestamp for TTL expiry
   useEffect(() => {
-    if (hydratedKey !== storageKey) return;
+    if (authStatus === "configuring" || hydratedKey !== storageKey) return;
     try {
       const toSave = messages.slice(-MAX_STORED_MESSAGES);
-      window.localStorage.setItem(storageKey, JSON.stringify(toSave));
+      // Don't persist an empty/welcome-only conversation
+      if (toSave.length === 1 && toSave[0].id === "welcome") {
+        window.localStorage.removeItem(storageKey);
+        return;
+      }
+      const payload: StoredChatPayload = {
+        savedAt: Date.now(),
+        messages: toSave,
+      };
+      window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage quota / privacy mode errors
     }
-  }, [messages, storageKey, hydratedKey]);
+  }, [messages, authStatus, storageKey, hydratedKey]);
 
   // Clear stored open path after navigating away so Back won't reopen the panel
   useEffect(() => {
