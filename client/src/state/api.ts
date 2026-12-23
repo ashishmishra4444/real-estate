@@ -11,6 +11,39 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { FiltersState } from ".";
 
+export interface AiChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AiPropertyCard {
+  id: number;
+  name: string;
+  city: string;
+  state: string;
+  pricePerMonth: number;
+  beds: number;
+  baths: number;
+  squareFeet: number;
+  photoUrl: string;
+  propertyType: string;
+}
+
+export interface AiChatRequest {
+  messages: AiChatMessage[];
+  context?: {
+    pathname?: string;
+    propertyId?: number;
+  };
+}
+
+export interface AiChatResponse {
+  reply: string;
+  properties?: AiPropertyCard[];
+  searchUrl?: string;
+  fallback?: boolean;
+}
+
 export const api = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -407,6 +440,15 @@ export const api = createApi({
         });
       },
     }),
+
+    // AI assistant endpoint (no auto-toast, errors are handled inline in chat)
+    sendAiChat: build.mutation<AiChatResponse, AiChatRequest>({
+      query: (body) => ({
+        url: "ai/chat",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -430,4 +472,5 @@ export const {
   useGetApplicationsQuery,
   useUpdateApplicationStatusMutation,
   useCreateApplicationMutation,
+  useSendAiChatMutation,
 } = api;
