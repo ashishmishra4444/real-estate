@@ -6,7 +6,8 @@ import {
 } from "../services/aiAgent";
 
 const MAX_MESSAGES = 12;
-const MAX_MESSAGE_LENGTH = 1000;
+const MAX_USER_MESSAGE_LENGTH = 1000;
+const MAX_ASSISTANT_MESSAGE_LENGTH = 4000;
 
 export const chatWithAi = async (
   req: Request,
@@ -40,16 +41,22 @@ export const chatWithAi = async (
       const trimmed = item.content.trim();
       if (!trimmed) continue;
 
-      if (trimmed.length > MAX_MESSAGE_LENGTH) {
+      if (item.role === "user" && trimmed.length > MAX_USER_MESSAGE_LENGTH) {
         res.status(400).json({
-          message: `Each message must be ${MAX_MESSAGE_LENGTH} characters or fewer.`,
+          message: `Your message is too long. Please keep it to ${MAX_USER_MESSAGE_LENGTH} characters or fewer.`,
         });
         return;
       }
 
+      const safeContent =
+        item.role === "assistant" &&
+        trimmed.length > MAX_ASSISTANT_MESSAGE_LENGTH
+          ? trimmed.slice(0, MAX_ASSISTANT_MESSAGE_LENGTH)
+          : trimmed;
+
       sanitizedMessages.push({
         role: item.role,
-        content: trimmed,
+        content: safeContent,
       });
     }
 

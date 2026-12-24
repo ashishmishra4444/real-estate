@@ -6,6 +6,13 @@ import {
   type Part,
 } from "@google/genai";
 import { Prisma, PrismaClient } from "@prisma/client";
+import {
+  detectPromptInjection,
+  escapeSqlLike,
+  redactMessagesForGemini,
+  sanitizeAiOutput,
+} from "./aiGuardrails";
+import { searchKnowledgeBase } from "./knowledgeBase";
 
 const prisma = new PrismaClient();
 
@@ -84,10 +91,16 @@ export interface PropertyCardDTO {
   propertyType: string;
 }
 
+export interface KnowledgeSourceDTO {
+  id: string;
+  title: string;
+}
+
 export interface AiChatResponse {
   reply: string;
   properties?: PropertyCardDTO[];
   searchUrl?: string;
+  sources?: KnowledgeSourceDTO[];
   fallback?: boolean;
 }
 
@@ -128,6 +141,106 @@ const normalizeLocationTerm = (raw?: string): string | undefined => {
   const alias = CITY_ALIASES[trimmed.toLowerCase()];
   return alias || trimmed;
 };
+
+let cachedLocations: { values: string[]; expiresAt: number } | null = null;
+const LOCATION_CACHE_TTL_MS = 10 * 60 * 1000;
+
+async function getKnownLocations(): Promise<string[]> {
+  if (cachedLocations && Date.now() < cachedLocations.expiresAt) {
+    return cachedLocations.values;
+  }
+
+  try {
+    const locations = await prisma.location.findMany({
+      select: { city: true, state: true },
+      distinct: ["city", "state"],
+    });
+    const set = new Set<string>(Object.keys(CITY_ALIASES));
+    for (const loc of locations) {
+      if (loc.city?.trim()) set.add(loc.city.trim());
+      if (loc.state?.trim()) set.add(loc.state.trim());
+    }
+    // Match longest names first (e.g. "New Delhi" before "Delhi")
+    const values = [...set].sort((a, b) => b.length - a.length);
+    cachedLocations = { values, expiresAt: Date.now() + LOCATION_CACHE_TTL_MS };
+    return values;
+  } catch {
+    return Object.keys(CITY_ALIASES).sort((a, b) => b.length - a.length);
+  }
+}
+
+const escapeRegex = (s: string): string =>
+  s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Safety net for lightweight models that sometimes drop filters (like city or BHK)
+ * during multi-turn conversations. Only fills in fields Gemini left empty/missing
+ * (or mistakenly defaulted location to "India") when the latest user message states them explicitly.
+ */
+async function mergeMissingSearchArgsFromMessage(
+  rawArgs: SearchPropertiesArgs,
+  latestUserMessage?: string,
+): Promise<SearchPropertiesArgs> {
+  if (!latestUserMessage) return rawArgs;
+  const merged: SearchPropertiesArgs = { ...rawArgs };
+  const msg = latestUserMessage;
+
+  // 1. Recover explicit city/state if Gemini omitted location or broadened it to "India"
+  const rawLoc =
+    typeof merged.location === "string" ? merged.location.trim() : "";
+  const isMissingOrCountry = !rawLoc || rawLoc.toLowerCase() === "india";
+  if (isMissingOrCountry) {
+    const knownLocations = await getKnownLocations();
+    for (const loc of knownLocations) {
+      const regex = new RegExp(`\\b${escapeRegex(loc)}\\b`, "i");
+      if (regex.test(msg)) {
+        merged.location = CITY_ALIASES[loc.toLowerCase()] || loc;
+        break;
+      }
+    }
+  }
+
+  // 2. Recover explicit BHK / bedroom count (e.g. "2 BHK", "2BHK", "3 bedrooms")
+  if (typeof merged.beds !== "number" || !Number.isFinite(merged.beds)) {
+    const bedsMatch = msg.match(/\b([1-9])\s*(?:bhk|bed(?:room)?s?)\b/i);
+    if (bedsMatch) {
+      merged.beds = Number(bedsMatch[1]);
+    }
+  }
+
+  // 3. Recover explicit property type if omitted
+  if (!merged.propertyType) {
+    const lower = msg.toLowerCase();
+    if (/\bapartments?\b|\bflats?\b/.test(lower)) {
+      merged.propertyType = "Apartment";
+    } else if (/\bvillas?\b/.test(lower)) {
+      merged.propertyType = "Villa";
+    } else if (/\btownhouses?\b/.test(lower)) {
+      merged.propertyType = "Townhouse";
+    } else if (/\bcottages?\b/.test(lower)) {
+      merged.propertyType = "Cottage";
+    } else if (/\btiny\s*houses?\b/.test(lower)) {
+      merged.propertyType = "Tinyhouse";
+    } else if (/\brooms?\b/.test(lower)) {
+      merged.propertyType = "Rooms";
+    }
+  }
+
+  // 4. Recover explicit max price (e.g. "under 50000", "under ₹50,000", "below 50k")
+  if (typeof merged.maxPrice !== "number" || !Number.isFinite(merged.maxPrice)) {
+    const priceMatch = msg.match(
+      /\b(?:under|below|max|upto|up\s+to|within|less\s+than)\s*(?:₹|rs\.?|inr)?\s*([\d,]+)\s*(k)?\b/i,
+    );
+    if (priceMatch) {
+      const numeric = Number(priceMatch[1].replace(/,/g, ""));
+      if (Number.isFinite(numeric) && numeric > 0) {
+        merged.maxPrice = priceMatch[2] ? numeric * 1000 : numeric;
+      }
+    }
+  }
+
+  return merged;
+}
 
 const formatINR = (amount: number): string =>
   new Intl.NumberFormat("en-IN", {
@@ -216,13 +329,13 @@ async function searchPropertiesTool(args: SearchPropertiesArgs): Promise<{
   const normalizedLocation = normalizeLocationTerm(args.location);
 
   if (normalizedLocation) {
-    const pattern = `%${normalizedLocation}%`;
+    const pattern = `%${escapeSqlLike(normalizedLocation)}%`;
     whereConditions.push(
       Prisma.sql`(
-        l.city ILIKE ${pattern}
-        OR l.state ILIKE ${pattern}
-        OR l.country ILIKE ${pattern}
-        OR l.address ILIKE ${pattern}
+        l.city ILIKE ${pattern} ESCAPE '\\'
+        OR l.state ILIKE ${pattern} ESCAPE '\\'
+        OR l.country ILIKE ${pattern} ESCAPE '\\'
+        OR l.address ILIKE ${pattern} ESCAPE '\\'
       )`,
     );
   }
@@ -432,59 +545,186 @@ async function getMyRentalsSummaryTool(
   }
 
   if (user.role === "manager") {
-    const [propertyCount, pendingApplicationsCount, activeLeasesCount] =
-      await Promise.all([
-        prisma.property.count({
-          where: { managerCognitoId: user.id },
-        }),
-        prisma.application.count({
-          where: {
-            status: "Pending",
-            property: { managerCognitoId: user.id },
-          },
-        }),
-        prisma.lease.count({
-          where: {
-            property: { managerCognitoId: user.id },
-            endDate: { gte: new Date() },
-          },
-        }),
-      ]);
+    const TOTAL_LEASE_MONTHS = 11;
+    const formatDateISO = (d: Date): string => d.toISOString().split("T")[0];
+    const now = new Date();
 
-    const pendingApplications = await prisma.application.findMany({
-      where: {
-        status: "Pending",
-        property: { managerCognitoId: user.id },
-      },
-      orderBy: { applicationDate: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        status: true,
-        applicationDate: true,
-        property: {
-          select: {
-            id: true,
-            name: true,
-            location: { select: { city: true } },
+    const [
+      properties,
+      pendingApplicationsCount,
+      approvedApplicationsCount,
+      activeLeasesCount,
+      pendingApplications,
+      approvedApplications,
+      activeLeases,
+    ] = await Promise.all([
+      prisma.property.findMany({
+        where: { managerCognitoId: user.id },
+        orderBy: { id: "desc" },
+        take: 20,
+        select: {
+          id: true,
+          name: true,
+          propertyType: true,
+          pricePerMonth: true,
+          securityDeposit: true,
+          beds: true,
+          baths: true,
+          location: { select: { city: true, state: true } },
+          _count: {
+            select: {
+              applications: { where: { status: "Pending" } },
+              leases: { where: { endDate: { gte: now } } },
+            },
           },
         },
-      },
-    });
+      }),
+      prisma.application.count({
+        where: {
+          status: "Pending",
+          property: { managerCognitoId: user.id },
+        },
+      }),
+      prisma.application.count({
+        where: {
+          status: "Approved",
+          property: { managerCognitoId: user.id },
+        },
+      }),
+      prisma.lease.count({
+        where: {
+          property: { managerCognitoId: user.id },
+          endDate: { gte: now },
+        },
+      }),
+      prisma.application.findMany({
+        where: {
+          status: "Pending",
+          property: { managerCognitoId: user.id },
+        },
+        orderBy: { applicationDate: "desc" },
+        take: 10,
+        select: {
+          id: true,
+          status: true,
+          applicationDate: true,
+          property: {
+            select: {
+              id: true,
+              name: true,
+              location: { select: { city: true } },
+            },
+          },
+        },
+      }),
+      prisma.application.findMany({
+        where: {
+          status: "Approved",
+          property: { managerCognitoId: user.id },
+        },
+        orderBy: { applicationDate: "desc" },
+        take: 10,
+        select: {
+          id: true,
+          status: true,
+          applicationDate: true,
+          leaseId: true,
+          property: {
+            select: {
+              id: true,
+              name: true,
+              location: { select: { city: true, state: true } },
+            },
+          },
+        },
+      }),
+      prisma.lease.findMany({
+        where: {
+          property: { managerCognitoId: user.id },
+          endDate: { gte: now },
+        },
+        orderBy: { startDate: "desc" },
+        take: 10,
+        select: {
+          id: true,
+          startDate: true,
+          endDate: true,
+          rent: true,
+          deposit: true,
+          property: {
+            select: {
+              id: true,
+              name: true,
+              location: { select: { city: true, state: true } },
+            },
+          },
+          payments: {
+            select: { paymentStatus: true },
+          },
+        },
+      }),
+    ]);
 
     return {
       role: "manager",
-      totalProperties: propertyCount,
+      totalProperties: properties.length,
       pendingApplicationsCount,
+      approvedApplicationsCount,
       activeLeasesCount,
+      managedProperties: properties.map((p) => ({
+        propertyId: p.id,
+        propertyName: p.name,
+        city: p.location.city,
+        state: p.location.state,
+        propertyType: p.propertyType,
+        pricePerMonthINR: p.pricePerMonth,
+        pricePerMonthFormatted: formatINR(p.pricePerMonth),
+        securityDepositINR: p.securityDeposit,
+        securityDepositFormatted: formatINR(p.securityDeposit),
+        beds: p.beds,
+        baths: p.baths,
+        pendingApplicationsCount: p._count.applications,
+        activeLeasesCount: p._count.leases,
+      })),
       recentPendingApplications: pendingApplications.map((app) => ({
         applicationId: app.id,
         propertyId: app.property.id,
         propertyName: app.property.name,
         city: app.property.location.city,
         status: app.status,
-        submittedOn: app.applicationDate.toISOString().split("T")[0],
+        submittedOn: formatDateISO(app.applicationDate),
       })),
+      approvedApplications: approvedApplications.map((app) => ({
+        applicationId: app.id,
+        leaseId: app.leaseId,
+        propertyId: app.property.id,
+        propertyName: app.property.name,
+        city: app.property.location.city,
+        state: app.property.location.state,
+        status: app.status,
+        submittedOn: formatDateISO(app.applicationDate),
+      })),
+      activeLeases: activeLeases.map((lease) => {
+        const paidCount = lease.payments.filter(
+          (p) => p.paymentStatus === "Paid",
+        ).length;
+        return {
+          leaseId: lease.id,
+          propertyId: lease.property.id,
+          propertyName: lease.property.name,
+          city: lease.property.location.city,
+          state: lease.property.location.state,
+          startDate: formatDateISO(lease.startDate),
+          endDate: formatDateISO(lease.endDate),
+          monthlyRentINR: lease.rent,
+          monthlyRentFormatted: formatINR(lease.rent),
+          securityDepositINR: lease.deposit,
+          securityDepositFormatted: formatINR(lease.deposit),
+          totalLeaseMonths: TOTAL_LEASE_MONTHS,
+          paidMonthsCount: paidCount,
+          remainingMonthsCount: Math.max(0, TOTAL_LEASE_MONTHS - paidCount),
+        };
+      }),
     };
   }
 
@@ -745,10 +985,32 @@ const getPropertyDetailsDeclaration: FunctionDeclaration = {
 const getMyRentalsSummaryDeclaration: FunctionDeclaration = {
   name: "get_my_rentals_summary",
   description:
-    "Fetch the currently signed-in user's own Rentora account summary. For tenants: applications, active 11-month leases, paid months count, paid payment history, last payment, pending INR dues, and exact next upcoming payment date and amount. For managers: property count and pending applications count.",
+    "Fetch the currently signed-in user's own Rentora account summary. For tenants: applications, active 11-month leases, paid months count, paid payment history, last payment, pending INR dues, and exact next upcoming payment date and amount. For managers: listed property names & details, pending applications, approved applications (with property names and lease IDs), and active 11-month leases (with property names, dates, rent, deposit, and paid months count).",
   parameters: {
     type: Type.OBJECT,
     properties: {},
+  },
+};
+
+const searchKnowledgeBaseDeclaration: FunctionDeclaration = {
+  name: "search_knowledge_base",
+  description:
+    "Search Rentora's official policy knowledge base for rules and how-to guides: 11-month Indian residential leases, agreement PDFs, move-in cost (rent + deposit, no application fee), refundable security deposit policy, Razorpay payments/receipts, tenant application/approval/reapply rules, 50 km city vs state/India map search, and manager listing guides. Call this FIRST whenever the user asks how, why, policy, rules, deposit refund, lease duration, how to pay, or how to apply.",
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      query: {
+        type: Type.STRING,
+        description:
+          "Short search query describing the Rentora policy or how-to topic (e.g. 'security deposit refund', '11 month lease why', 'how to apply duplicate').",
+      },
+      limit: {
+        type: Type.NUMBER,
+        description:
+          "Maximum number of articles to return (1 to 3, default 3).",
+      },
+    },
+    required: ["query"],
   },
 };
 
@@ -756,15 +1018,20 @@ function buildSystemInstruction(
   user: AuthenticatedUser | undefined,
   context: ChatContextInput | undefined,
 ): string {
-  const userLine = user
-    ? `The user is signed in with role "${user.role || "tenant"}". You MUST call get_my_rentals_summary whenever they ask about their applications, leases, paid months, past payments, pending dues, or next payment date/amount.`
-    : `The user is a guest (NOT signed in). If they ask about personal applications, leases, rent dues, or managed properties, politely tell them to sign in first.`;
+  const isManager = user?.role?.toLowerCase() === "manager";
+
+  const userLine = !user
+    ? `The user is currently a GUEST (NOT signed in). ALWAYS trust this current status over any earlier message in the chat history. Guests can search public listings, use Map Search, and read Rentora policies, but CANNOT view tenant or manager personal account data — if they ask about personal applications, leases, rent dues, or managed properties, politely tell them to sign in first.`
+    : isManager
+      ? `The user is currently signed in with role "manager". ALWAYS trust this current sign-in status and role over any earlier assistant message that said the user was a guest or not signed in. In Rentora, managers CANNOT search/browse public listings or open Map Search (/search and / redirect managers to /managers/properties), and CANNOT apply for homes, save favorites, or pay rent. Managers ONLY manage their own properties (/managers/properties), add new listings (/managers/newproperty), approve/deny applications (/managers/applications), view tenants/leases & download agreement PDFs (/managers/properties/[id]), and update settings (/managers/settings). When linking to manager pages, ALWAYS use those exact paths (e.g. [View Properties](/managers/properties), [Add New Property](/managers/newproperty), [Review Applications](/managers/applications), [Manager Settings](/managers/settings)) — never link to "/". You MUST call get_my_rentals_summary whenever they ask about their own properties, applications, or leases.`
+      : `The user is currently signed in with role "tenant". ALWAYS trust this current sign-in status and role over any earlier assistant message that said the user was a guest or not signed in. You MUST call get_my_rentals_summary whenever they ask about their own applications, leases, paid months, past payments, pending dues, or next payment date/amount.`;
 
   const contextLines: string[] = [];
   if (context?.pathname) {
     contextLines.push(`Current page path: ${context.pathname}`);
   }
   if (
+    !isManager &&
     typeof context?.propertyId === "number" &&
     Number.isInteger(context.propertyId) &&
     context.propertyId > 0
@@ -774,16 +1041,26 @@ function buildSystemInstruction(
     );
   }
 
+  const rule3 = isManager
+    ? "3. NEVER invent or hallucinate properties, applications, lease dates, or dues. ALWAYS call get_my_rentals_summary or search_knowledge_base for real data. Managers cannot search public listings or browse Map Search."
+    : "3. NEVER invent or hallucinate listings, prices, lease dates, or dues. ALWAYS call the provided database tools to get real data. When calling search_properties, ALWAYS pass EVERY filter mentioned in the user's latest message (location/city/state, beds/BHK, propertyType, minPrice, maxPrice, amenities) — NEVER omit location or beds on a follow-up turn. If search_properties returns 0 matches, do NOT drop the user's requested city or loop repeatedly — simply say no exact matches were found in that city/budget and suggest adjusting the budget or browsing Map Search.";
+
+  const rule5 = isManager
+    ? "5. NEVER tell a manager to 'Open in Map Search', 'browse Map Search', visit /search, or search public properties — even if a retrieved knowledge base article mentions Map Search. If a manager asks about 'map' or 'search', briefly explain that Map Search (50 km city radius / state / All India) is only for tenants and guests, and direct managers to their own dashboard pages (/managers/properties, /managers/newproperty, /managers/applications, /managers/settings)."
+    : "5. When you show search results, keep responses concise and friendly — the UI will automatically display clickable property cards and an 'Open in Map Search' button below your reply.";
+
   return [
     "You are Rentora AI, the helpful rental assistant for Rentora (an Indian residential rental platform).",
     "RULES & GUARDRAILS:",
-    "1. STRICT SCOPE: Only answer questions about Rentora, renting homes in India (prices in ₹ INR, 11-month standard leases, move-in cost = 1st month rent + security deposit, Razorpay rent payments, PDF agreements/receipts), searching properties on Rentora, or the signed-in user's own Rentora account.",
-    "2. If a user asks about unrelated topics (coding homework, politics, math puzzles, medical/legal advice outside basic Rentora rental info, jokes, etc.), politely refuse and redirect them to Rentora rentals.",
-    "3. NEVER invent or hallucinate listings, prices, lease dates, or dues. ALWAYS call the provided database tools to get real data. If search_properties returns 0 matches, do NOT drop the user's requested city or loop repeatedly — simply say no exact matches were found in that city/budget and suggest adjusting the budget or browsing Map Search.",
+    "1. STRICT SCOPE: Only answer questions about Rentora, renting homes in India (prices in ₹ INR, 11-month standard leases, move-in cost = 1st month rent + security deposit, Razorpay rent payments, PDF agreements/receipts), searching properties on Rentora (for guests/tenants), or the signed-in user's own Rentora account.",
+    "2. If a user asks about unrelated topics (coding homework, politics, math puzzles, medical/legal advice outside basic Rentora rental info, jokes, etc.), politely refuse and redirect them to Rentora.",
+    rule3,
     "4. Always format money in Indian Rupees (₹) using Indian comma grouping (e.g., ₹25,000, ₹1,20,000).",
-    "5. When you show search results, keep responses concise and friendly — the UI will automatically display clickable property cards and an 'Open in Map Search' button below your reply.",
+    rule5,
     "6. Never ask for or reveal private emails, phone numbers, passwords, or API keys.",
     "7. NEVER do your own date or billing math for leases or rent payments. Always call the tool first and report the exact paid months count, last payment, and next upcoming payment date, cycle, and ₹ amount returned by the tool.",
+    "8. POLICY & HOW-TO QUESTIONS (RAG): Whenever the user asks 'how', 'why', 'policy', 'rules', 'deposit refund', 'lease duration', 'application fee', 'how to pay', 'how to apply', 'reapply', 'map radius', or 'manager guide', you MUST call search_knowledge_base FIRST and ground your answer strictly in the retrieved Rentora articles. Do not guess or invent policies that are not in the retrieved articles.",
+    "9. PERSONAL ACCOUNT QUERIES: NEVER call search_properties to find a signed-in manager's or tenant's own listed, approved, pending, or leased properties. ONLY call get_my_rentals_summary (which already returns exact property names, approved/pending applications, and active leases) and answer directly from it.",
     userLine,
     ...contextLines,
   ].join("\n");
@@ -807,39 +1084,70 @@ export async function runAiAgent(params: {
   user?: AuthenticatedUser;
 }): Promise<AiChatResponse> {
   const { messages, context, user } = params;
+  const isManager = user?.role?.toLowerCase() === "manager";
+
+  const latestUserMessage = [...messages]
+    .reverse()
+    .find((m) => m.role === "user")?.content;
+
+  if (latestUserMessage) {
+    const injectionCheck = detectPromptInjection(latestUserMessage);
+    if (injectionCheck.blocked) {
+      return {
+        reply:
+          injectionCheck.safeReply ||
+          "I can only help with Rentora rentals, leases, payments, and platform policies.",
+      };
+    }
+  }
+
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
   if (!apiKey) {
-    return {
-      reply:
-        "Rentora AI is temporarily unavailable right now because the Gemini API key is not configured. You can still browse all Indian rentals directly using Map Search.",
-      searchUrl: "/search?location=India&placeType=country",
-      fallback: true,
-    };
+    return isManager
+      ? {
+          reply:
+            "Rentora AI is temporarily unavailable right now because the Gemini API key is not configured. You can still manage your properties and applications directly from your Manager Dashboard (/managers/properties).",
+          fallback: true,
+        }
+      : {
+          reply:
+            "Rentora AI is temporarily unavailable right now because the Gemini API key is not configured. You can still browse all Indian rentals directly using Map Search.",
+          searchUrl: "/search?location=India&placeType=country",
+          fallback: true,
+        };
   }
 
-  // Only expose get_my_rentals_summary to authenticated users
-  const declarations: FunctionDeclaration[] = [
-    searchPropertiesDeclaration,
-    getPropertyDetailsDeclaration,
-  ];
-  if (user) {
-    declarations.push(getMyRentalsSummaryDeclaration);
-  }
+  // Expose tools strictly according to user role:
+  // - Managers: only KB policies + their own manager summary (cannot search public listings / Map Search)
+  // - Guests/Tenants: public property search, property details, KB policies (+ personal summary when signed in)
+  const declarations: FunctionDeclaration[] = isManager
+    ? [searchKnowledgeBaseDeclaration, getMyRentalsSummaryDeclaration]
+    : [
+        searchPropertiesDeclaration,
+        getPropertyDetailsDeclaration,
+        searchKnowledgeBaseDeclaration,
+        ...(user ? [getMyRentalsSummaryDeclaration] : []),
+      ];
 
   const ai = new GoogleGenAI({ apiKey });
-  const contents: Content[] = buildGeminiContents(messages);
+  // Redact emails, phones, PAN, Aadhaar, and card numbers before sending to Gemini
+  const redactedMessages = redactMessagesForGemini(messages);
+  const contents: Content[] = buildGeminiContents(redactedMessages);
 
   if (contents.length === 0) {
     return {
-      reply:
-        "Hi! Ask me to find rental homes in India, check move-in costs for a listing, or summarize your Rentora applications and leases.",
+      reply: isManager
+        ? "Hi! Ask me about your listed properties, pending or approved applications, active 11-month leases, or Rentora manager policies."
+        : "Hi! Ask me to find rental homes in India, check move-in costs for a listing, or summarize your Rentora applications and leases.",
     };
   }
 
   let collectedProperties: PropertyCardDTO[] | undefined;
   let collectedSearchUrl: string | undefined;
+
+  const collectedSourcesMap = new Map<string, KnowledgeSourceDTO>();
 
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -859,11 +1167,21 @@ export async function runAiAgent(params: {
       if (!functionCalls || functionCalls.length === 0) {
         const replyText =
           response.text?.trim() ||
-          "I couldn't generate a response for that. Try asking about Indian rental listings on Rentora!";
+          (isManager
+            ? "I couldn't generate a response for that. Try asking about your properties, applications, or active leases!"
+            : "I couldn't generate a response for that. Try asking about Indian rental listings on Rentora!");
+        const normalizedReply = isManager
+          ? replyText.replace(
+              /\]\(\/(?:search(?:\/[^)\s]*)?)?\)/g,
+              "](/managers/properties)",
+            )
+          : replyText;
+        const sources = [...collectedSourcesMap.values()];
         return {
-          reply: replyText,
-          properties: collectedProperties,
-          searchUrl: collectedSearchUrl,
+          reply: sanitizeAiOutput(normalizedReply),
+          properties: isManager ? undefined : collectedProperties,
+          searchUrl: isManager ? undefined : collectedSearchUrl,
+          ...(sources.length > 0 ? { sources } : {}),
         };
       }
 
@@ -882,19 +1200,52 @@ export async function runAiAgent(params: {
         let toolOutput: Record<string, unknown>;
 
         if (name === "search_properties") {
-          const searchResult = await searchPropertiesTool(
-            args as SearchPropertiesArgs,
-          );
-          toolOutput = searchResult.llmResult;
-          if (searchResult.cards.length > 0) {
-            collectedProperties = searchResult.cards;
+          if (isManager) {
+            toolOutput = {
+              error:
+                "Manager accounts cannot search public property listings or use Map Search. Use get_my_rentals_summary to inspect your own listed properties, applications, and leases.",
+            };
+          } else {
+            const safeLatestMessage = [...redactedMessages]
+              .reverse()
+              .find((m) => m.role === "user")?.content;
+            const mergedArgs = await mergeMissingSearchArgsFromMessage(
+              args as SearchPropertiesArgs,
+              safeLatestMessage,
+            );
+            const searchResult = await searchPropertiesTool(mergedArgs);
+            toolOutput = searchResult.llmResult;
+            if (searchResult.cards.length > 0) {
+              collectedProperties = searchResult.cards;
+            }
+            collectedSearchUrl = searchResult.searchUrl;
           }
-          collectedSearchUrl = searchResult.searchUrl;
         } else if (name === "get_property_details") {
-          const targetId = Number(args.propertyId);
-          toolOutput = await getPropertyDetailsTool(targetId);
+          if (isManager) {
+            toolOutput = {
+              error:
+                "Use get_my_rentals_summary to view details for your own managed properties.",
+            };
+          } else {
+            const targetId = Number(args.propertyId);
+            toolOutput = await getPropertyDetailsTool(targetId);
+          }
         } else if (name === "get_my_rentals_summary") {
           toolOutput = await getMyRentalsSummaryTool(user);
+        } else if (name === "search_knowledge_base") {
+          const query = typeof args.query === "string" ? args.query : "";
+          const limit = typeof args.limit === "number" ? args.limit : 3;
+          const articles = searchKnowledgeBase(query, limit);
+          for (const article of articles) {
+            collectedSourcesMap.set(article.id, {
+              id: article.id,
+              title: article.title,
+            });
+          }
+          toolOutput = {
+            count: articles.length,
+            articles,
+          };
         } else {
           toolOutput = { error: `Unknown tool: ${name}` };
         }
@@ -915,18 +1266,25 @@ export async function runAiAgent(params: {
     }
 
     return {
-      reply:
-        "I ran into too many steps trying to look that up. Please try asking a more specific question about a city, budget, or property!",
-      properties: collectedProperties,
-      searchUrl: collectedSearchUrl,
+      reply: isManager
+        ? "I ran into too many steps trying to look that up. Please try asking a more specific question about your properties, applications, or leases!"
+        : "I ran into too many steps trying to look that up. Please try asking a more specific question about a city, budget, or property!",
+      properties: isManager ? undefined : collectedProperties,
+      searchUrl: isManager ? undefined : collectedSearchUrl,
     };
   } catch (error) {
     console.error("Gemini AI agent error:", error);
-    return {
-      reply:
-        "I'm having trouble connecting to the AI service right now. Please try again in a moment, or explore listings directly in Map Search.",
-      searchUrl: "/search?location=India&placeType=country",
-      fallback: true,
-    };
+    return isManager
+      ? {
+          reply:
+            "I'm having trouble connecting to the AI service right now. Please try again in a moment, or manage your properties from your Manager Dashboard (/managers/properties).",
+          fallback: true,
+        }
+      : {
+          reply:
+            "I'm having trouble connecting to the AI service right now. Please try again in a moment, or explore listings directly in Map Search.",
+          searchUrl: "/search?location=India&placeType=country",
+          fallback: true,
+        };
   }
 }
