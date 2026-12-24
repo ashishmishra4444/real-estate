@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthenticator } from "@aws-amplify/ui-react";
 import {
+  BookOpen,
   Bot,
   Loader2,
   MapPin,
@@ -15,7 +16,9 @@ import {
 } from "lucide-react";
 import {
   AiChatMessage,
+  AiKnowledgeSource,
   AiPropertyCard,
+  useGetAuthUserQuery,
   useSendAiChatMutation,
 } from "@/state/api";
 import { formatCurrency } from "@/lib/utils";
@@ -24,34 +27,41 @@ interface ChatEntry extends AiChatMessage {
   id: string;
   properties?: AiPropertyCard[];
   searchUrl?: string;
+  sources?: AiKnowledgeSource[];
   isError?: boolean;
 }
 
 const STORAGE_KEY_PREFIX = "rentora_ai_chat_v1:";
 const GUEST_STORAGE_KEY = `${STORAGE_KEY_PREFIX}guest`;
 const MAX_STORED_MESSAGES = 30;
-const GUEST_CHAT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const USER_CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const CHAT_IDLE_TTL_MS = 30 * 60 * 1000; // 30 minutes of inactivity
 
 interface StoredChatPayload {
   savedAt: number;
   messages: ChatEntry[];
 }
 
-/**
- * Clears all persisted Rentora AI chat threads (signed-in & guest).
- * Called on Sign Out so neither the user's nor pre-login guest messages linger.
- */
-export function clearAllAiChatHistory(): void {
-  if (typeof window === "undefined") return;
+function clearPrefixedKeys(storage: Storage | undefined): void {
+  if (!storage) return;
   try {
-    const keysToRemove = Object.keys(window.localStorage).filter((key) =>
+    const keysToRemove = Object.keys(storage).filter((key) =>
       key.startsWith(STORAGE_KEY_PREFIX),
     );
-    keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+    keysToRemove.forEach((key) => storage.removeItem(key));
   } catch {
     // Ignore storage errors
   }
+}
+
+/**
+ * Clears all persisted Rentora AI chat threads from sessionStorage (and any
+ * legacy localStorage entries). Called on Sign Out so neither user nor guest
+ * messages linger.
+ */
+export function clearAllAiChatHistory(): void {
+  if (typeof window === "undefined") return;
+  clearPrefixedKeys(window.sessionStorage);
+  clearPrefixedKeys(window.localStorage);
 }
 
 const WELCOME_MESSAGE: ChatEntry = {
@@ -75,6 +85,16 @@ const PROPERTY_PROMPTS = [
   "Find similar homes in this budget",
 ];
 
+const MANAGER_WELCOME_TEXT =
+  "Hi! I'm **Rentora AI**. Ask me about your listed properties, pending or approved applications, active 11-month leases, or Rentora manager policies.";
+
+const MANAGER_PROMPTS = [
+  "List my properties & active leases",
+  "Which applications are pending or approved?",
+  "How do I add a new property listing?",
+  "How do I approve an application?",
+];
+
 function createMessageId(prefix: string): string {
   const unique =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -83,14 +103,27 @@ function createMessageId(prefix: string): string {
   return `${prefix}-${unique}`;
 }
 
-function readStoredMessages(key: string, ttlMs: number): ChatEntry[] {
-  if (typeof window === "undefined") return [WELCOME_MESSAGE];
+function getCurrentTimestamp(): number {
+  return Date.now();
+}
+
+function isChatIdleExpired(lastActiveAt: number): boolean {
+  return lastActiveAt > 0 && Date.now() - lastActiveAt > CHAT_IDLE_TTL_MS;
+}
+
+function readStoredMessages(
+  key: string,
+  ttlMs: number,
+): { messages: ChatEntry[]; savedAt: number } {
+  if (typeof window === "undefined") {
+    return { messages: [WELCOME_MESSAGE], savedAt: Date.now() };
+  }
   try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return [WELCOME_MESSAGE];
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return { messages: [WELCOME_MESSAGE], savedAt: Date.now() };
     const parsed = JSON.parse(raw) as Partial<StoredChatPayload> | unknown;
 
-    // Require the timestamped { savedAt, messages } envelope and enforce TTL expiry
+    // Require the timestamped { savedAt, messages } envelope and enforce idle TTL expiry
     if (
       !parsed ||
       typeof parsed !== "object" ||
@@ -98,14 +131,14 @@ function readStoredMessages(key: string, ttlMs: number): ChatEntry[] {
       typeof (parsed as StoredChatPayload).savedAt !== "number" ||
       !Array.isArray((parsed as StoredChatPayload).messages)
     ) {
-      window.localStorage.removeItem(key);
-      return [WELCOME_MESSAGE];
+      window.sessionStorage.removeItem(key);
+      return { messages: [WELCOME_MESSAGE], savedAt: Date.now() };
     }
 
     const payload = parsed as StoredChatPayload;
     if (Date.now() - payload.savedAt > ttlMs) {
-      window.localStorage.removeItem(key);
-      return [WELCOME_MESSAGE];
+      window.sessionStorage.removeItem(key);
+      return { messages: [WELCOME_MESSAGE], savedAt: Date.now() };
     }
 
     const seenIds = new Set<string>();
@@ -128,20 +161,29 @@ function readStoredMessages(key: string, ttlMs: number): ChatEntry[] {
         seenIds.add(uniqueId);
         return { ...item, id: uniqueId };
       });
-    return valid.length > 0 ? valid : [WELCOME_MESSAGE];
+    return {
+      messages: valid.length > 0 ? valid : [WELCOME_MESSAGE],
+      savedAt: payload.savedAt,
+    };
   } catch {
-    return [WELCOME_MESSAGE];
+    return { messages: [WELCOME_MESSAGE], savedAt: Date.now() };
   }
+}
+
+interface InlineNavOptions {
+  activeNavHref: string | null;
+  onLinkClick: (href: string) => void;
 }
 
 function renderInlineMarkdown(
   text: string,
   keyPrefix: string,
+  navOptions?: InlineNavOptions,
 ): React.ReactNode[] {
   // Priority order: inline code, safe links, ***bold italic***, **bold**, __bold__,
   // ~~strike~~, *italic* (non-whitespace edges so bullets never match).
   const tokenRegex =
-    /(`[^`\n]+`|\[[^\]\n]+\]\((?:\/[^\s)]+|https?:\/\/[^\s)]+)\)|\*\*\*[^*\n]+\*\*\*|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[^~\n]+~~|\*(?!\s)[^*\n]*?(?<!\s)\*)/g;
+    /(`[^`\n]+`|\[[^\]\n]+\]\((?:\/[^\s)]*|https?:\/\/[^\s)]+)\)|\*\*\*[^*\n]+\*\*\*|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[^~\n]+~~|\*(?!\s)[^*\n]*?(?<!\s)\*)/g;
 
   return text.split(tokenRegex).map((token, idx) => {
     if (!token) return null;
@@ -161,18 +203,49 @@ function renderInlineMarkdown(
 
     // Safe link: [label](/path) or [label](https://...)
     const linkMatch = token.match(
-      /^\[([^\]\n]+)\]\(((?:\/[^\s)]+|https?:\/\/[^\s)]+))\)$/,
+      /^\[([^\]\n]+)\]\(((?:\/[^\s)]*|https?:\/\/[^\s)]+))\)$/,
     );
     if (linkMatch) {
       const [, label, href] = linkMatch;
       if (href.startsWith("/")) {
+        const isOpening = navOptions?.activeNavHref === href;
+        const isAnyOpening = Boolean(navOptions?.activeNavHref);
         return (
           <Link
             key={key}
             href={href}
-            className="text-secondary-600 underline underline-offset-2 hover:text-secondary-700 font-medium"
+            aria-busy={isOpening || undefined}
+            onClick={(e) => {
+              if (
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                if (isAnyOpening) {
+                  e.preventDefault();
+                  return;
+                }
+                navOptions?.onLinkClick(href);
+              }
+            }}
+            className={
+              isOpening
+                ? "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary-50 text-secondary-700 border border-secondary-200 font-medium pointer-events-none align-middle"
+                : isAnyOpening
+                  ? "text-secondary-600 underline underline-offset-2 font-medium opacity-50 pointer-events-none"
+                  : "text-secondary-600 underline underline-offset-2 hover:text-secondary-700 font-medium"
+            }
           >
-            {label}
+            {isOpening ? (
+              <>
+                <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                <span>Opening...</span>
+              </>
+            ) : (
+              label
+            )}
           </Link>
         );
       }
@@ -193,7 +266,7 @@ function renderInlineMarkdown(
     if (token.startsWith("***") && token.endsWith("***") && token.length > 6) {
       return (
         <strong key={key} className="font-semibold italic">
-          {renderInlineMarkdown(token.slice(3, -3), key)}
+          {renderInlineMarkdown(token.slice(3, -3), key, navOptions)}
         </strong>
       );
     }
@@ -206,7 +279,7 @@ function renderInlineMarkdown(
     ) {
       return (
         <strong key={key} className="font-semibold">
-          {renderInlineMarkdown(token.slice(2, -2), key)}
+          {renderInlineMarkdown(token.slice(2, -2), key, navOptions)}
         </strong>
       );
     }
@@ -215,7 +288,7 @@ function renderInlineMarkdown(
     if (token.startsWith("~~") && token.endsWith("~~") && token.length > 4) {
       return (
         <del key={key} className="line-through opacity-75">
-          {renderInlineMarkdown(token.slice(2, -2), key)}
+          {renderInlineMarkdown(token.slice(2, -2), key, navOptions)}
         </del>
       );
     }
@@ -229,7 +302,7 @@ function renderInlineMarkdown(
     ) {
       return (
         <em key={key} className="italic">
-          {renderInlineMarkdown(token.slice(1, -1), key)}
+          {renderInlineMarkdown(token.slice(1, -1), key, navOptions)}
         </em>
       );
     }
@@ -252,7 +325,10 @@ function parseTableRow(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-function renderFormattedText(text: string): React.ReactNode {
+function renderFormattedText(
+  text: string,
+  navOptions?: InlineNavOptions,
+): React.ReactNode {
   const lines = text.split("\n");
   const blocks: React.ReactNode[] = [];
   let i = 0;
@@ -313,7 +389,7 @@ function renderFormattedText(text: string): React.ReactNode {
                     key={hIdx}
                     className="text-left font-semibold py-1 pr-2 text-primary-900"
                   >
-                    {renderInlineMarkdown(h, `th${i}-${hIdx}`)}
+                    {renderInlineMarkdown(h, `th${i}-${hIdx}`, navOptions)}
                   </th>
                 ))}
               </tr>
@@ -323,7 +399,11 @@ function renderFormattedText(text: string): React.ReactNode {
                 <tr key={rIdx} className="border-b border-primary-100 last:border-0">
                   {row.map((cell, cIdx) => (
                     <td key={cIdx} className="py-1 pr-2 align-top">
-                      {renderInlineMarkdown(cell, `td${i}-${rIdx}-${cIdx}`)}
+                      {renderInlineMarkdown(
+                        cell,
+                        `td${i}-${rIdx}-${cIdx}`,
+                        navOptions,
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -355,7 +435,7 @@ function renderFormattedText(text: string): React.ReactNode {
           key={`h-${i}`}
           className={`${headingClass} ${blocks.length > 0 ? "mt-2" : ""} mb-0.5 leading-snug`}
         >
-          {renderInlineMarkdown(headingMatch[2], `h${i}`)}
+          {renderInlineMarkdown(headingMatch[2], `h${i}`, navOptions)}
         </h4>,
       );
       i++;
@@ -370,7 +450,7 @@ function renderFormattedText(text: string): React.ReactNode {
           key={`q-${i}`}
           className="my-1 pl-2 border-l-2 border-secondary-300 text-primary-600 italic"
         >
-          {renderInlineMarkdown(quoteMatch[1], `q${i}`)}
+          {renderInlineMarkdown(quoteMatch[1], `q${i}`, navOptions)}
         </blockquote>,
       );
       i++;
@@ -390,7 +470,7 @@ function renderFormattedText(text: string): React.ReactNode {
             •
           </span>
           <span className="flex-1 min-w-0">
-            {renderInlineMarkdown(bulletMatch[2], `b${i}`)}
+            {renderInlineMarkdown(bulletMatch[2], `b${i}`, navOptions)}
           </span>
         </div>,
       );
@@ -411,7 +491,7 @@ function renderFormattedText(text: string): React.ReactNode {
             {orderedMatch[2]}.
           </span>
           <span className="flex-1 min-w-0">
-            {renderInlineMarkdown(orderedMatch[3], `ol${i}`)}
+            {renderInlineMarkdown(orderedMatch[3], `ol${i}`, navOptions)}
           </span>
         </div>,
       );
@@ -422,7 +502,7 @@ function renderFormattedText(text: string): React.ReactNode {
     // Normal paragraph line
     blocks.push(
       <p key={`p-${i}`} className={blocks.length > 0 ? "mt-1" : undefined}>
-        {renderInlineMarkdown(line, `p${i}`)}
+        {renderInlineMarkdown(line, `p${i}`, navOptions)}
       </p>,
     );
     i++;
@@ -438,16 +518,25 @@ const AiAssistant = () => {
     context.authStatus,
   ]);
   const isSignedIn = authStatus === "authenticated" && Boolean(user?.userId);
+  const {
+    data: authUser,
+    isLoading: isAuthUserLoading,
+    isError: isAuthUserError,
+  } = useGetAuthUserQuery(undefined, {
+    skip: !isSignedIn,
+  });
+  const isManager =
+    isSignedIn && authUser?.userRole?.toLowerCase() === "manager";
   const storageKey = isSignedIn
     ? `${STORAGE_KEY_PREFIX}${user.userId}`
     : GUEST_STORAGE_KEY;
-  const ttlMs = isSignedIn ? USER_CHAT_TTL_MS : GUEST_CHAT_TTL_MS;
 
   const [openedOnPath, setOpenedOnPath] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([WELCOME_MESSAGE]);
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const prevAuthStatusRef = useRef<string>(authStatus);
+  const lastActiveAtRef = useRef<number>(0);
   const [sendAiChat, { isLoading }] = useSendAiChatMutation();
   const widgetRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -460,52 +549,111 @@ const AiAssistant = () => {
   const activeNavHref =
     pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
 
-  // Hydrate chat history only after Cognito authStatus settles ("authenticated" or "unauthenticated")
+  // Hydrate chat history from sessionStorage only after Cognito authStatus (and userRole when signed in) settles
   useEffect(() => {
     if (authStatus === "configuring") return;
+    if (isSignedIn && isAuthUserLoading && !isAuthUserError) return;
+
+    // One-time sweep of any legacy localStorage chat threads from before sessionStorage migration
+    clearPrefixedKeys(window.localStorage);
 
     const prevStatus = prevAuthStatusRef.current;
     prevAuthStatusRef.current = authStatus;
 
     let nextMessages: ChatEntry[];
+    let nextSavedAt = getCurrentTimestamp();
     if (prevStatus === "authenticated" && authStatus === "unauthenticated") {
       // Signed out in-app: wipe both user and guest chat threads
       clearAllAiChatHistory();
       nextMessages = [WELCOME_MESSAGE];
-    } else {
-      if (authStatus === "authenticated") {
-        // Signing in clears any pre-login guest conversation so it can never reappear later
-        try {
-          window.localStorage.removeItem(GUEST_STORAGE_KEY);
-        } catch {
-          // Ignore storage errors
-        }
+    } else if (isSignedIn) {
+      const restored = readStoredMessages(storageKey, CHAT_IDLE_TTL_MS);
+      const hasExistingUserThread = restored.messages.some(
+        (m) => m.id !== "welcome",
+      );
+      const guestRestored = readStoredMessages(
+        GUEST_STORAGE_KEY,
+        CHAT_IDLE_TTL_MS,
+      );
+      const hasGuestThread = guestRestored.messages.some(
+        (m) => m.id !== "welcome",
+      );
+
+      if (!hasExistingUserThread && hasGuestThread) {
+        // Promote pre-login guest conversation ONCE into this user's private session thread.
+        // Strip public property cards / Map Search CTA when promoted into a Manager account.
+        const promoted = guestRestored.messages
+          .filter((m) => m.id !== "welcome")
+          .map((m) =>
+            isManager
+              ? {
+                  ...m,
+                  properties: undefined,
+                  searchUrl: undefined,
+                }
+              : m,
+          );
+
+        const roleNotice: ChatEntry = {
+          id: createMessageId("auth-notice"),
+          role: "assistant",
+          content: isManager
+            ? "You're now signed in as a **Manager**! I can now help with your listed properties, pending or approved applications, and active 11-month leases. *(Map Search is for tenants & guests only.)*"
+            : "You're now signed in as a **Tenant**! I can now check your applications, 11-month leases, paid months, and upcoming dues.",
+        };
+
+        nextMessages = [WELCOME_MESSAGE, ...promoted, roleNotice];
+        nextSavedAt = getCurrentTimestamp();
+      } else {
+        nextMessages = restored.messages;
+        nextSavedAt = restored.savedAt;
       }
-      nextMessages = readStoredMessages(storageKey, ttlMs);
+
+      // Immediately delete guest thread after promotion (or if user already had a thread)
+      // so it can never linger or bleed into another account on the same laptop.
+      try {
+        window.sessionStorage.removeItem(GUEST_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    } else {
+      const restored = readStoredMessages(storageKey, CHAT_IDLE_TTL_MS);
+      nextMessages = restored.messages;
+      nextSavedAt = restored.savedAt;
     }
 
+    lastActiveAtRef.current = nextSavedAt;
     const id = window.requestAnimationFrame(() => {
       setMessages(nextMessages);
       setHydratedKey(storageKey);
     });
     return () => window.cancelAnimationFrame(id);
-  }, [authStatus, storageKey, ttlMs]);
+  }, [
+    authStatus,
+    isSignedIn,
+    isAuthUserLoading,
+    isAuthUserError,
+    isManager,
+    storageKey,
+  ]);
 
-  // Persist chat history with a savedAt timestamp for TTL expiry
+  // Persist chat history in sessionStorage with a savedAt timestamp for idle expiry
   useEffect(() => {
     if (authStatus === "configuring" || hydratedKey !== storageKey) return;
     try {
       const toSave = messages.slice(-MAX_STORED_MESSAGES);
       // Don't persist an empty/welcome-only conversation
       if (toSave.length === 1 && toSave[0].id === "welcome") {
-        window.localStorage.removeItem(storageKey);
+        window.sessionStorage.removeItem(storageKey);
         return;
       }
+      const now = Date.now();
+      lastActiveAtRef.current = now;
       const payload: StoredChatPayload = {
-        savedAt: Date.now(),
+        savedAt: now,
         messages: toSave,
       };
-      window.localStorage.setItem(storageKey, JSON.stringify(payload));
+      window.sessionStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage quota / privacy mode errors
     }
@@ -554,7 +702,11 @@ const AiAssistant = () => {
     return match ? Number(match[1]) : undefined;
   }, [pathname]);
 
-  const starterPrompts = activePropertyId ? PROPERTY_PROMPTS : GENERAL_PROMPTS;
+  const starterPrompts = isManager
+    ? MANAGER_PROMPTS
+    : activePropertyId
+      ? PROPERTY_PROMPTS
+      : GENERAL_PROMPTS;
 
   useEffect(() => {
     if (effectiveIsOpen) {
@@ -583,6 +735,17 @@ const AiAssistant = () => {
 
   const handleToggleOpen = () => {
     setPendingNav(null);
+    const willOpen = openedOnPath !== pathname;
+    if (willOpen && isChatIdleExpired(lastActiveAtRef.current)) {
+      // Fresh start when reopening the chat bubble after 30+ minutes idle
+      try {
+        window.sessionStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage errors
+      }
+      lastActiveAtRef.current = getCurrentTimestamp();
+      setMessages([WELCOME_MESSAGE]);
+    }
     setOpenedOnPath((prev) => (prev === pathname ? null : pathname));
   };
 
@@ -595,13 +758,25 @@ const AiAssistant = () => {
     const text = rawText.trim();
     if (!text || isLoading) return;
 
+    const baseMessages = isChatIdleExpired(lastActiveAtRef.current)
+      ? [WELCOME_MESSAGE]
+      : messages;
+    if (baseMessages !== messages) {
+      try {
+        window.sessionStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    lastActiveAtRef.current = getCurrentTimestamp();
+
     const userEntry: ChatEntry = {
       id: createMessageId("user"),
       role: "user",
       content: text,
     };
 
-    const nextEntries = [...messages, userEntry];
+    const nextEntries = [...baseMessages, userEntry];
     setMessages(nextEntries);
     setInput("");
 
@@ -626,19 +801,27 @@ const AiAssistant = () => {
         content: response.reply,
         properties: response.properties,
         searchUrl: response.searchUrl,
+        sources: response.sources,
         isError: response.fallback,
       };
       setMessages((prev) => [...prev, assistantEntry]);
     } catch (err: unknown) {
-      const status =
-        typeof err === "object" && err !== null && "status" in err
-          ? (err as { status?: number }).status
+      const errorObj =
+        typeof err === "object" && err !== null
+          ? (err as { status?: number; data?: { message?: string } })
+          : undefined;
+      const status = errorObj?.status;
+      const serverMessage =
+        typeof errorObj?.data?.message === "string"
+          ? errorObj.data.message
           : undefined;
 
       const errorText =
         status === 429
           ? "You've sent too many messages in a minute. Please wait a bit and try again!"
-          : "Sorry, I couldn't reach Rentora AI right now. Please try again in a moment.";
+          : status === 400 && serverMessage
+            ? serverMessage
+            : "Sorry, I couldn't reach Rentora AI right now. Please try again in a moment.";
 
       setMessages((prev) => [
         ...prev,
@@ -653,10 +836,11 @@ const AiAssistant = () => {
   };
 
   const handleReset = () => {
+    lastActiveAtRef.current = Date.now();
     setMessages([WELCOME_MESSAGE]);
     setInput("");
     try {
-      window.localStorage.removeItem(storageKey);
+      window.sessionStorage.removeItem(storageKey);
     } catch {
       // Ignore storage errors
     }
@@ -686,9 +870,11 @@ const AiAssistant = () => {
                   Rentora AI
                 </h3>
                 <p className="text-[11px] text-primary-300 leading-tight">
-                  {activePropertyId
-                    ? `Viewing Property #${activePropertyId}`
-                    : "Indian Rental Assistant"}
+                  {isManager
+                    ? "Manager Assistant"
+                    : activePropertyId
+                      ? `Viewing Property #${activePropertyId}`
+                      : "Indian Rental Assistant"}
                 </p>
               </div>
             </div>
@@ -727,10 +913,10 @@ const AiAssistant = () => {
               >
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${msg.role === "user"
-                      ? "bg-primary-700 text-white rounded-br-sm"
-                      : msg.isError
-                        ? "bg-secondary-100 text-secondary-800 border border-secondary-200 rounded-bl-sm"
-                        : "bg-white text-primary-800 border border-primary-100 rounded-bl-sm"
+                    ? "bg-primary-700 text-white rounded-br-sm"
+                    : msg.isError
+                      ? "bg-secondary-100 text-secondary-800 border border-secondary-200 rounded-bl-sm"
+                      : "bg-white text-primary-800 border border-primary-100 rounded-bl-sm"
                     }`}
                 >
                   {msg.role === "assistant" && (
@@ -739,11 +925,32 @@ const AiAssistant = () => {
                       <span>Rentora AI</span>
                     </div>
                   )}
-                  {renderFormattedText(msg.content)}
+                  {renderFormattedText(
+                    msg.id === "welcome" && isManager
+                      ? MANAGER_WELCOME_TEXT
+                      : msg.content,
+                    { activeNavHref, onLinkClick: handleLinkClick },
+                  )}
                 </div>
 
-                {/* Clickable Mini Property Cards */}
-                {msg.properties && msg.properties.length > 0 && (
+                {/* Subtle RAG Policy Source Pills */}
+                {msg.sources && msg.sources.length > 0 && (
+                  <div className="mt-1.5 max-w-[88%] flex flex-wrap gap-1">
+                    {msg.sources.map((source) => (
+                      <span
+                        key={source.id}
+                        title={source.title}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-primary-200 text-[10px] text-primary-600"
+                      >
+                        <BookOpen className="w-2.5 h-2.5 text-secondary-500 shrink-0" />
+                        <span className="truncate max-w-44">{source.title}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Clickable Mini Property Cards (guests & tenants only — managers cannot browse /search) */}
+                {!isManager && msg.properties && msg.properties.length > 0 && (
                   <div className="mt-2 w-full space-y-2">
                     {msg.properties.map((property) => {
                       const propertyHref = `/search/${property.id}`;
@@ -763,11 +970,10 @@ const AiAssistant = () => {
                               handleLinkClick(propertyHref);
                             }
                           }}
-                          className={`flex items-center gap-2.5 p-2 rounded-xl border transition-all group ${
-                            isOpening
-                              ? "bg-secondary-50 border-secondary-500 shadow-sm opacity-90 pointer-events-none"
-                              : "bg-white border-primary-200 hover:border-secondary-500 hover:shadow-md"
-                          }`}
+                          className={`flex items-center gap-2.5 p-2 rounded-xl border transition-all group ${isOpening
+                            ? "bg-secondary-50 border-secondary-500 shadow-sm opacity-90 pointer-events-none"
+                            : "bg-white border-primary-200 hover:border-secondary-500 hover:shadow-md"
+                            }`}
                         >
                           <img
                             src={property.photoUrl || "/placeholder.jpg"}
@@ -809,8 +1015,8 @@ const AiAssistant = () => {
                   </div>
                 )}
 
-                {/* Open in Map Search CTA */}
-                {msg.searchUrl && (() => {
+                {/* Open in Map Search CTA (guests & tenants only — managers are redirected from /search) */}
+                {!isManager && msg.searchUrl && (() => {
                   const searchHref = msg.searchUrl;
                   const isOpeningMap = activeNavHref === searchHref;
                   return (
@@ -827,11 +1033,10 @@ const AiAssistant = () => {
                           handleLinkClick(searchHref);
                         }
                       }}
-                      className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-[11px] font-medium shadow-sm transition-colors ${
-                        isOpeningMap
-                          ? "bg-secondary-600 opacity-90 pointer-events-none"
-                          : "bg-secondary-500 hover:bg-secondary-600"
-                      }`}
+                      className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-[11px] font-medium shadow-sm transition-colors ${isOpeningMap
+                        ? "bg-secondary-600 opacity-90 pointer-events-none"
+                        : "bg-secondary-500 hover:bg-secondary-600"
+                        }`}
                     >
                       {isOpeningMap ? (
                         <>
@@ -871,13 +1076,39 @@ const AiAssistant = () => {
               <div className="flex items-start">
                 <div className="bg-white border border-primary-100 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs text-primary-500 flex items-center gap-2 shadow-sm">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-secondary-500" />
-                  Thinking & checking listings...
+                  {isManager
+                    ? "Checking your properties & policies..."
+                    : "Thinking & checking listings..."}
                 </div>
               </div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
+
+          {/* Subtle Navigation Feedback Banner */}
+          {activeNavHref && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="px-3.5 py-1.5 bg-secondary-50 border-t border-secondary-200 flex items-center gap-2 text-[11px] font-medium text-secondary-700 shrink-0"
+            >
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span className="truncate">
+                {activeNavHref.startsWith("/managers/newproperty")
+                  ? "Opening Add New Property..."
+                  : activeNavHref.startsWith("/managers/applications")
+                    ? "Opening Review Applications..."
+                    : activeNavHref.startsWith("/managers/properties")
+                      ? "Opening Properties..."
+                      : activeNavHref.startsWith("/managers/settings")
+                        ? "Opening Manager Settings..."
+                        : activeNavHref.startsWith("/search")
+                          ? "Opening Map Search..."
+                          : "Opening page, please wait..."}
+              </span>
+            </div>
+          )}
 
           {/* Input Bar */}
           <form
@@ -889,9 +1120,11 @@ const AiAssistant = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
-                activePropertyId
-                  ? "Ask about this property..."
-                  : "Ask about homes, rent, or leases..."
+                isManager
+                  ? "Ask about your listings, applications, or leases..."
+                  : activePropertyId
+                    ? "Ask about this property..."
+                    : "Ask about homes, rent, or leases..."
               }
               maxLength={1000}
               disabled={isLoading}

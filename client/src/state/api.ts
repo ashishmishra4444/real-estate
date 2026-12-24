@@ -37,10 +37,16 @@ export interface AiChatRequest {
   };
 }
 
+export interface AiKnowledgeSource {
+  id: string;
+  title: string;
+}
+
 export interface AiChatResponse {
   reply: string;
   properties?: AiPropertyCard[];
   searchUrl?: string;
+  sources?: AiKnowledgeSource[];
   fallback?: boolean;
 }
 
