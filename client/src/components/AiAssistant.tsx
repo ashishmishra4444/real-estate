@@ -669,30 +669,43 @@ const AiAssistant = () => {
     return () => window.cancelAnimationFrame(id);
   }, [openedOnPath, pathname]);
 
-  // Close the panel when clicking anywhere outside it or pressing Escape
+  // Close the panel on outside click, Escape, minimizing/hiding the tab, or switching apps
   useEffect(() => {
     if (!effectiveIsOpen) return;
+
+    const closePanel = () => {
+      setPendingNav(null);
+      setOpenedOnPath(null);
+    };
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (target && widgetRef.current && !widgetRef.current.contains(target)) {
-        setPendingNav(null);
-        setOpenedOnPath(null);
+        closePanel();
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setPendingNav(null);
-        setOpenedOnPath(null);
+        closePanel();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        closePanel();
       }
     };
 
     document.addEventListener("pointerdown", handlePointerDown, true);
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", closePanel);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown, true);
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", closePanel);
     };
   }, [effectiveIsOpen]);
 
